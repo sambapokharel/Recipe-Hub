@@ -78,9 +78,7 @@
 
     <!-- Profile Icon -->
     <div class="flex items-center sm:hidden">
-      <a href="profilepage.html">
-        <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="User Profile" class="w-8 h-8 rounded-full border-2 border-black" loading="lazy">
-      </a>
+      <div id="nav-auth-mobile"></div>
     </div>
 
     <!-- Nav Links -->
@@ -89,9 +87,7 @@
       <a href="all-recipes.html" class="font-bold text-purple-600 text-base">Recipes</a>
       <a href="view-categories.html" class="font-bold text-black text-base hover:text-gray-700">Categories</a>
       <a href="about.html" class="font-bold text-black text-base hover:text-gray-700">About</a>
-      <a href="profilepage.html">
-        <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="User Profile" class="w-10 h-10 rounded-full border-2 border-black ml-2" loading="lazy">
-      </a>
+      <div id="nav-auth-desktop" class="flex items-center gap-4"></div>
     </div>
   </nav>
 
@@ -280,7 +276,7 @@
             <div class="flex text-xl mb-3">
               ${generateStars(recipeRating)}
             </div>
-            <a href="recipe-detail.html?recipeId=${recipeId}" class="inline-block bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition-colors duration-200 text-sm font-medium">
+            <a href="recipe-detail.html?id=${recipeId}" class="inline-block bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition-colors duration-200 text-sm font-medium">
               View Recipe
             </a>
           </div>
@@ -326,24 +322,56 @@
       renderRecipes();
     });
 
-    // Search functionality
+    // Search functionality — calls backend API
+    let searchTimer = null;
     document.getElementById('searchInput').addEventListener('input', function(e) {
-      const searchTerm = e.target.value.toLowerCase();
-      const cards = document.querySelectorAll('.recipe-card');
-      
-      cards.forEach(card => {
-        const recipeName = card.querySelector('h2').textContent.toLowerCase();
-        const ingredient = card.querySelector('p').textContent.toLowerCase();
-        
-        if (recipeName.includes(searchTerm) || ingredient.includes(searchTerm)) {
-          card.style.display = 'block';
-        } else {
-          card.style.display = 'none';
+      clearTimeout(searchTimer);
+      const q = e.target.value.trim();
+      searchTimer = setTimeout(async function() {
+        if (!q) {
+          fetchRecipesFromAPI();
+          return;
         }
-      });
+        try {
+          const res = await fetch(API_BASE_URL + '/api/recipe/name/' + encodeURIComponent(q));
+          if (!res.ok) throw new Error('No results');
+          const data = await res.json();
+          recipes = data.recipes || data;
+          renderRecipes();
+        } catch (err) {
+          recipes = [];
+          renderRecipes();
+        }
+      }, 400);
     });
 
-    // Initial fetch and render
+    // Auth-aware navbar
+    function renderNavAuth() {
+      const token = localStorage.getItem('token');
+      let user = null;
+      if (token) {
+        try { user = JSON.parse(atob(token.split('.')[1])); } catch(e) {}
+      }
+      const desktopEl = document.getElementById('nav-auth-desktop');
+      const mobileEl  = document.getElementById('nav-auth-mobile');
+      if (user) {
+        const html = '<a href="profilepage.html" class="flex items-center gap-2">'
+          + '<img src="https://ui-avatars.com/api/?name=' + encodeURIComponent((user.fullName||'U').slice(0,2)) + '&background=f97316&color=fff&size=64" '
+          + 'class="w-9 h-9 rounded-full border-2 border-orange-400" alt="Profile" />'
+          + '<span class="text-sm font-semibold text-gray-700 hidden lg:inline">' + (user.fullName||'Profile') + '</span></a>'
+          + '<button onclick="doLogout()" class="text-sm text-red-500 hover:underline font-medium">Logout</button>';
+        if (desktopEl) desktopEl.innerHTML = html;
+        if (mobileEl)  mobileEl.innerHTML  = '<a href="profilepage.html"><img src="https://ui-avatars.com/api/?name=' + encodeURIComponent((user.fullName||'U').slice(0,2)) + '&background=f97316&color=fff&size=64" class="w-8 h-8 rounded-full border-2 border-orange-400" /></a>';
+      } else {
+        const html = '<a href="login.html" class="bg-orange-500 text-white px-4 py-1.5 rounded-lg text-sm font-semibold hover:bg-orange-600 transition-colors">Login</a>';
+        if (desktopEl) desktopEl.innerHTML = html;
+        if (mobileEl)  mobileEl.innerHTML  = html;
+      }
+    }
+    function doLogout() { localStorage.removeItem('token'); window.location.reload(); }
+
+    // Initial load
+    renderNavAuth();
     fetchRecipesFromAPI();
   </script>
 </body>
