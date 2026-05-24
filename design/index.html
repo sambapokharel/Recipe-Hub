@@ -4,7 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RecipeHub | Home</title>
+  <link rel="icon" type="image/png" href="assets/Images/recipehub logo.jpeg">
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Performance optimizations */
+    img { content-visibility: auto; }
+    * { transition: none; }
+    button, a { transition: background-color 0.2s ease, transform 0.1s ease; }
+    .hover-lift:hover { transform: translateY(-4px); }
+  </style>
 </head>
 <!-- <body class="bg-white text-gray-800"> -->
 <body class="bg-white min-h-screen flex flex-col">
@@ -20,7 +28,7 @@
 
     <!-- Logo (visible on sm and above) -->
     <div class="hidden sm:block">
-        <img class="w-40" src="assets/images/recipehub-white-text.png" alt="logo" />
+        <a href="index.html"><img loading="lazy" class="w-40" src="assets/Images/recipehub-white-text.png" alt="logo" /></a>
     </div>
 
     <!-- Search Bar (centered, always visible) -->
@@ -36,16 +44,16 @@
 
     <!-- Profile Icon (always right aligned) -->
     <div class="flex items-center sm:hidden">
-        <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="User" class="w-8 h-8 rounded-full border-2 border-black" />
+        <a href="profilepage.html"><img loading="lazy" src="https://randomuser.me/api/portraits/men/32.jpg" alt="User" class="w-8 h-8 rounded-full border-2 border-black" /></a>
     </div>
 
     <!-- Nav Links + Profile (shown on sm and up) -->
     <div class="hidden sm:flex items-center space-x-32">
-        <a href="#" class="font-bold text-black text-base hover:text-gray-700">Home</a>
-        <a href="#" class="font-bold text-black text-base hover:text-gray-700">Recipes</a>
-        <a href="#" class="font-bold text-black text-base hover:text-gray-700">Categories</a>
-        <a href="#" class="font-bold text-black text-base hover:text-gray-700">About Us</a>
-        <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="User" class="w-10 h-10 rounded-full border-2 border-black ml-2">
+        <a href="index.html" class="font-bold text-black text-base hover:text-gray-700">Home</a>
+        <a href="all-recipes.html" class="font-bold text-black text-base hover:text-gray-700">Recipes</a>
+        <a href="view-categories.html" class="font-bold text-black text-base hover:text-gray-700">Categories</a>
+        <a href="about.html" class="font-bold text-black text-base hover:text-gray-700">About Us</a>
+        <a href="profilepage.html"><img loading="lazy" src="https://randomuser.me/api/portraits/men/32.jpg" alt="User" class="w-10 h-10 rounded-full border-2 border-black ml-2"></a>
     </div>
   </nav>
 
@@ -58,7 +66,7 @@
         <a href="#subscribe" class="inline-block bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-full">Upgrade to Premium</a>
     </div>
     <div class="w-1/2">
-        <img src="assets/images/mi.avif" alt="Welcome Image" class="w-400 h-500 object-cover rounded-lg shadow-md">
+        <img loading="lazy" src="assets/Images/momos.avif" alt="Welcome Image" class="w-400 h-500 object-cover rounded-lg shadow-md">
     </div>
 </section>
 
@@ -68,7 +76,7 @@
                 <h2 class="text-2xl font-semibold mb-6 text-center text-red-600  ">Explore Recipes</h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                     <div class="bg-white border rounded-lg shadow hover:shadow-lg p-4">
-                        <img src="assets/images/images.jpeg" alt="Food 1" class="w-full h-32 object-cover rounded-md mb-4">
+                        <img loading="lazy" src="assets/Images/Food1.jpg" alt="Food 1" class="w-full h-32 object-cover rounded-md mb-4">
                         <h3 class="text-xl font-semibold mb-2">Food Name</h3>
                         <div class="flex items-center mb-2">
                           <span class="flex text-yellow-400">
@@ -84,7 +92,7 @@
                         <p class="text-gray-600"><span class="font-semibold">Main Ingredients:</span> Avocado, Onion, Coriander</p>
                     </div>
                     <div class="bg-white border rounded-lg shadow hover:shadow-lg p-4">
-                        <img src="assets/images/Nepalese-Momo.png" alt="Food 2" class="w-full h-32 object-cover rounded-md mb-4">
+                        <img loading="lazy" src="assets/Images/chatamari.jpg" alt="Food 2" class="w-full h-32 object-cover rounded-md mb-4">
                         <h3 class="text-xl font-semibold mb-2">Food Name</h3>
                         <div class="flex items-center mb-2">
                           <span class="flex text-yellow-400">
@@ -100,7 +108,7 @@
                         <p class="text-gray-600"><span class="font-semibold">Main Ingredients:</span> Avocado, Onion, Coriander</p>
                     </div>
                     <div class="bg-white border rounded-lg shadow hover:shadow-lg p-4">
-                        <img src="assets/images/hm-soy-sauce-noodles-with-cabbage-mpwf-jumbo.jpg" alt="Food 3" class="w-full h-32 object-cover rounded-md mb-4">
+                        <img loading="lazy" src="assets/Images/chicken.jpg" alt="Food 3" class="w-full h-32 object-cover rounded-md mb-4">
                         <h3 class="text-xl font-semibold mb-2">Food Name</h3>
                         <div class="flex items-center mb-2">
                           <span class="flex text-yellow-400">
@@ -116,7 +124,7 @@
                         <p class="text-gray-600"><span class="font-semibold">Main Ingredients:</span> Avocado, Onion, Coriander</p>
                     </div>
                     <div class="bg-white border rounded-lg shadow hover:shadow-lg p-4">
-                        <img src="assets/images/gcmla.jpeg" alt="Food 4" class="w-full h-32 object-cover rounded-md mb-4">
+                        <img loading="lazy" src="assets/Images/best-paella.jpg" alt="Food 4" class="w-full h-32 object-cover rounded-md mb-4">
                         <h3 class="text-xl font-semibold mb-2">Food Name</h3>
                         <div class="flex items-center mb-2">
                           <span class="flex text-yellow-400">
@@ -132,7 +140,7 @@
                         <p class="text-gray-600"><span class="font-semibold">Main Ingredients:</span> Avocado, Onion, Coriander</p>
                     </div>
                     <div class="bg-white border rounded-lg shadow hover:shadow-lg p-4">
-                        <img src="assets/images/spam-kimbap-cut-on-plate-thumbnail.jpg" alt="Food 5" class="w-full h-32 object-cover rounded-md mb-4">
+                        <img loading="lazy" src="assets/Images/paneer-tikka.jpg" alt="Food 5" class="w-full h-32 object-cover rounded-md mb-4">
                         <h3 class="text-xl font-semibold mb-2">Food Name</h3>
                         <div class="flex items-center mb-2">
                           <span class="flex text-yellow-400">
@@ -148,7 +156,7 @@
                         <p class="text-gray-600"><span class="font-semibold">Main Ingredients:</span> Avocado, Onion, Coriander</p>
                     </div>
                     <div class="bg-white border rounded-lg shadow hover:shadow-lg p-4">
-                        <img src="assets/images/hm-hoisin-garlic-noodles-cblh-jumbo.jpg" alt="Food 6" class="w-full h-32 object-cover rounded-md mb-4">
+                        <img loading="lazy" src="assets/Images/Burger.jpg" alt="Food 6" class="w-full h-32 object-cover rounded-md mb-4">
                         <h3 class="text-xl font-semibold mb-2">Food Name</h3>
                         <div class="flex items-center mb-2">
                           <span class="flex text-yellow-400">
@@ -192,19 +200,19 @@
     </div>
     <div class="grid grid-cols-2 md:grid-cols-4 gap-6 ">
         <div class=" ">
-        <img src="assets/images/ap.jpeg" alt="Category 1" class="w-60 h-60 object-cover rounded-full mb-4  hover:shadow-lg p-1">
+        <img loading="lazy" src="assets/Images/Food2.jpg" alt="Category 1" class="w-60 h-60 object-cover rounded-full mb-4  hover:shadow-lg p-1">
         Appetizer
         </div>
         <div class="">
-        <img src="assets/images/by.jpg" alt="Category 2" class="w-60 h-60 object-cover rounded-full mb-4 hover:shadow-lg p-1">
+        <img loading="lazy" src="assets/Images/Food 3.jpg" alt="Category 2" class="w-60 h-60 object-cover rounded-full mb-4 hover:shadow-lg p-1">
         Main Course
         </div>
         <div class="">
-        <img src="assets/images/cks.jpeg" alt="Category 3" class="w-60 h-60 object-cover rounded-full mb-4 hover:shadow-lg ">
+        <img loading="lazy" src="assets/Images/pancakes.webp" alt="Category 3" class="w-60 h-60 object-cover rounded-full mb-4 hover:shadow-lg ">
         Desserts
         </div>
         <div class="">
-        <img src="assets/images/lemonade.jpg" alt="Category 4" class="w-60 h-60 object-cover rounded-full mb-4 hover:shadow-lg p-1">
+        <img loading="lazy" src="assets/Images/Food 4.jpg" alt="Category 4" class="w-60 h-60 object-cover rounded-full mb-4 hover:shadow-lg p-1">
         Drinks
         </div>
 
@@ -212,7 +220,7 @@
       </section>
 
     <!-- Description Section -->
-    <section id="Description" class="relative py-20 flex items-center justify-center min-h-[350px] bg-center bg-cover" style="background-image: url('assets/images/spices.jpg');">
+    <section id="Description" class="relative py-20 flex items-center justify-center min-h-[350px] bg-center bg-cover" style="background-image: url('assets/Images/create-recipes-bg.jpg');">
       <div class="relative z-10 max-w-3xl w-full mx-auto">
         <p class="text-center text-xl md:text-2xl text-white font-semibold  bg-opacity-0  ">
           2025 marks a new era for food lovers everywhere. At RecipeHub, we believe every meal is a chance to create memories, share joy, and explore new flavors. Thank you for being part of our growing community—here’s to many more delicious adventures together!
@@ -225,7 +233,7 @@
     <footer class="bg-black text-white py-8 px-4 mt-8">
         <div class="max-w-6xl mx-auto flex flex-col md:flex-row md:justify-between md:items-center">
             <div class="mb-6 md:mb-0 flex flex-col gap-4 items-start">
-                <img class="w-40" src="assets/images/recipehub-white-text.png" alt="logo"/>
+                <a href="index.html"><img loading="lazy" class="w-40" src="assets/Images/recipehub-white-text.png" alt="logo"/></a>
                 <button class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded mb-2 text-sm">Subscribe to Newsletter</button>
                 <span class="text-xs">© 2025 RecipeHub</span>
             </div>
@@ -233,9 +241,9 @@
                 <div class="mb-4 md:mb-0">
                     <span class="font-semibold text-md">Pages</span>
                     <ul class="text-gray-300 text-md space-y-1 mt-1">
-                        <li><a href="#" class="hover:underline">Home</a></li>
-                        <li><a href="#" class="hover:underline">Recipes</a></li>
-                        <li><a href="#" class="hover:underline">About</a></li>
+                        <li><a href="index.html" class="hover:underline">Home</a></li>
+                        <li><a href="all-recipes.html" class="hover:underline">Recipes</a></li>
+                        <li><a href="about.html" class="hover:underline">About</a></li>
                     </ul>
                 </div>
             </div>
@@ -258,3 +266,4 @@
     </footer>
 </body>
 </html>
+
