@@ -13,10 +13,7 @@ const createJwt = (data) => {
 const verifyJwt = async (token) => {
   return await new Promise((resolve, reject) => {
     jwt.verify(token, config.jwtSecret, (error, data) => {
-        console.log("data: ", data, "error: ", error);
-
       if (error) return reject(error);
-
       return resolve(data);
     });
   });
