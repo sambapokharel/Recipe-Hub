@@ -9,10 +9,25 @@
   <style>
     .skeleton{background:linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;}
     @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
-    .star-row{display:flex;flex-direction:row-reverse;justify-content:center;gap:.25rem;}
+    /* ── Star Rating ── */
+    .star-row{display:flex;flex-direction:row-reverse;justify-content:center;gap:.35rem;}
     .star-row input{display:none;}
-    .star-row label{font-size:2rem;color:#d1d5db;cursor:pointer;transition:color .15s;}
-    .star-row input:checked ~ label,.star-row label:hover,.star-row label:hover ~ label{color:#f59e0b;}
+    .star-row label{
+      font-size:2.2rem;
+      color:#d1d5db;
+      cursor:pointer;
+      transition:color .15s, transform .1s;
+      line-height:1;
+      font-family: "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;
+      -webkit-text-stroke: 0;
+      user-select:none;
+    }
+    .star-row label:hover{ transform:scale(1.2); }
+    /* highlight selected star AND all stars after it (visually to the left = higher value) */
+    .star-row input:checked ~ label{ color:#f59e0b; }
+    /* highlight on hover: hovered star + all higher-value stars */
+    .star-row label:hover,
+    .star-row label:hover ~ label{ color:#f59e0b; }
   </style>
 </head>
 <body class="bg-gray-50 text-gray-800 font-sans">
@@ -171,11 +186,16 @@
     <h2 class="text-xl font-bold text-gray-900 mb-1">Tried this recipe?</h2>
     <p class="text-gray-500 text-sm mb-4">Leave a rating to help others discover it!</p>
     <div class="star-row mb-3" id="star-input" role="group" aria-label="Rate this recipe">
-      <input type="radio" id="s5" name="user-rating" value="5" /><label for="s5" title="5 stars">&#9733;</label>
-      <input type="radio" id="s4" name="user-rating" value="4" /><label for="s4" title="4 stars">&#9733;</label>
-      <input type="radio" id="s3" name="user-rating" value="3" /><label for="s3" title="3 stars">&#9733;</label>
-      <input type="radio" id="s2" name="user-rating" value="2" /><label for="s2" title="2 stars">&#9733;</label>
-      <input type="radio" id="s1" name="user-rating" value="1" /><label for="s1" title="1 star">&#9733;</label>
+      <input type="radio" id="s5" name="user-rating" value="5" />
+      <label for="s5" title="5 stars" aria-label="5 stars">&#11088;</label>
+      <input type="radio" id="s4" name="user-rating" value="4" />
+      <label for="s4" title="4 stars" aria-label="4 stars">&#11088;</label>
+      <input type="radio" id="s3" name="user-rating" value="3" />
+      <label for="s3" title="3 stars" aria-label="3 stars">&#11088;</label>
+      <input type="radio" id="s2" name="user-rating" value="2" />
+      <label for="s2" title="2 stars" aria-label="2 stars">&#11088;</label>
+      <input type="radio" id="s1" name="user-rating" value="1" />
+      <label for="s1" title="1 star" aria-label="1 star">&#11088;</label>
     </div>
     <button id="submit-rating-btn"
       class="bg-orange-500 text-white px-6 py-2 rounded-lg font-semibold hover:bg-orange-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
@@ -522,29 +542,38 @@ function setFavState(isFav) {
 async function setupRating() {
   const submitBtn = document.getElementById('submit-rating-btn');
   const loginMsg  = document.getElementById('rating-login-msg');
+  const starInput = document.getElementById('star-input');
+
   if (!isLoggedIn()) {
-    document.getElementById('star-input').style.pointerEvents = 'none';
-    loginMsg.classList.remove('hidden');
+    if (starInput) starInput.style.pointerEvents = 'none';
+    if (loginMsg)  loginMsg.classList.remove('hidden');
+    if (submitBtn) submitBtn.classList.add('hidden');
     return;
   }
-  // Load existing user rating
+
+  // Load existing user rating and pre-fill stars
   try {
     const data = await apiFetch('/api/recipe/'+recipeId+'/my-rating');
     if (data.rating) {
       const radio = document.getElementById('s'+data.rating);
-      if (radio) radio.checked = true;
+      if (radio) { radio.checked = true; highlightStars(data.rating); }
       submitBtn.disabled = false;
+      submitBtn.textContent = 'Update Rating';
     }
-  } catch(e) { /* no rating yet */ }
+  } catch(e) { /* no prior rating */ }
 
-  // Enable submit when a star is selected
+  // Highlight stars on radio change
   document.querySelectorAll('input[name="user-rating"]').forEach(function(r){
-    r.addEventListener('change', function(){ submitBtn.disabled = false; });
+    r.addEventListener('change', function(){
+      highlightStars(parseInt(this.value));
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit Rating';
+    });
   });
 
   submitBtn.addEventListener('click', async function() {
     const selected = document.querySelector('input[name="user-rating"]:checked');
-    if (!selected) return;
+    if (!selected) { showToast('Please select a star rating.', 'error'); return; }
     submitBtn.disabled = true;
     submitBtn.textContent = 'Submitting...';
     try {
@@ -553,14 +582,24 @@ async function setupRating() {
       });
       document.getElementById('recipe-avg-rating').textContent = updated.averageRating+' / 5';
       document.getElementById('recipe-rating-display').innerHTML = '&#11088; '+updated.averageRating+' ('+(updated.ratings?updated.ratings.length:0)+' ratings)';
-      showToast('Rating submitted!', 'success');
-      submitBtn.textContent = 'Rating Saved ✓';
+      showToast('Rating submitted! Thank you.', 'success');
+      submitBtn.textContent = 'Rating Saved \u2713';
     } catch(err) {
       showToast(err.message, 'error');
       submitBtn.disabled = false;
       submitBtn.textContent = 'Submit Rating';
     }
   });
+}
+
+// Highlight stars 1 through value, grey out the rest
+function highlightStars(value) {
+  for (var i = 1; i <= 5; i++) {
+    var label = document.querySelector('label[for="s'+i+'"]');
+    if (label) {
+      label.style.color = i <= value ? '#f59e0b' : '#d1d5db';
+    }
+  }
 }
 
 // ── Related Recipes ──────────────────────────────────────────────
