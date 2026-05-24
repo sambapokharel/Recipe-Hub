@@ -38,7 +38,7 @@
       </div>
     </nav>
 
-    <!-- Main Content -->
+  <!-- Main Content -->
     <main class="flex-1 w-full max-w-7xl mx-auto px-4 py-8">
       <div class="flex flex-col md:flex-row min-h-[70vh]">
 
@@ -46,32 +46,26 @@
         <section class="md:w-1/2 pr-0 md:pr-8">
           <header class="flex justify-center items-center mb-4 relative">
             <h1 class="text-2xl font-bold text-center w-full">Profile</h1>
-            <button class="absolute right-0 bg-orange-500 hover:bg-orange-600 text-white px-4 py-1 rounded text-sm">Edit</button>
+            <button id="edit-btn" class="absolute right-0 bg-orange-500 hover:bg-orange-600 text-white px-4 py-1 rounded text-sm">Edit</button>
           </header>
 
-          <form class="flex flex-col items-center mb-6">
-            <img src="assets/images/Chef image.jpg" class="w-32 h-32 rounded-full object-cover mb-2" alt="Profile" />
-            <input type="text" placeholder="Full Name" class="border border-gray-300 rounded px-3 py-1 mb-2 w-3/4" />
-            <input type="password" placeholder="Password" class="border border-gray-300 rounded px-3 py-1 mb-2 w-3/4" />
-            <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-1 rounded text-sm">Change</button>
-          </form>
+          <div class="flex flex-col items-center mb-6">
+            <img id="profile-img" src="assets/Images/recipehub logo.jpeg" class="w-32 h-32 rounded-full object-cover mb-2 border-4 border-orange-200" alt="Profile" />
+            <h2 id="profile-name" class="text-xl font-bold text-gray-800 mb-1">Loading...</h2>
+            <p id="profile-email" class="text-sm text-gray-500"></p>
+            <p id="profile-bio" class="text-sm text-gray-600 mt-2 text-center max-w-xs"></p>
+          </div>
 
-          <section aria-labelledby="recently-watched">
-            <h2 id="recently-watched" class="text-xl font-semibold text-center mb-2">Recently Watched</h2>
-            <div class="grid grid-cols-4 gap-4 mb-4 px-2">
-              <img src="assets/images/Food1.jpg" class="rounded w-full aspect-square object-cover" />
-              <img src="assets/images/Food2.jpg" class="rounded w-full aspect-square object-cover" />
-              <img src="assets/images/Food 3.jpg" class="rounded w-full aspect-square object-cover" />
-              <img src="assets/images/Food 4.jpg" class="rounded w-full aspect-square object-cover" />
-              <img src="assets/images/food 5.jpg" class="rounded w-full aspect-square object-cover" />
-              <img src="assets/images/Food 6.jpg" class="rounded w-full aspect-square object-cover" />
-              <img src="assets/images/Food 7.jpg" class="rounded w-full aspect-square object-cover" />
-              <img src="assets/images/food 8.jpg" class="rounded w-full aspect-square object-cover" />
-            </div>
-            <div class="flex justify-center">
-              <button class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-1 rounded text-sm">See more</button>
-            </div>
-          </section>
+          <div id="profile-stats" class="flex justify-center gap-8 mb-6 text-center">
+            <div><div id="stat-recipes" class="text-2xl font-bold text-orange-500">-</div><div class="text-xs text-gray-500">Recipes</div></div>
+            <div><div id="stat-favs" class="text-2xl font-bold text-orange-500">-</div><div class="text-xs text-gray-500">Favourites</div></div>
+          </div>
+
+          <div class="flex justify-center gap-3 mb-6">
+            <a href="add-recipe.html" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded text-sm font-semibold">+ Add Recipe</a>
+            <a href="favourites.html" class="border border-orange-500 text-orange-500 hover:bg-orange-50 px-4 py-2 rounded text-sm font-semibold">My Favourites</a>
+            <button onclick="doLogout()" class="border border-red-400 text-red-500 hover:bg-red-50 px-4 py-2 rounded text-sm font-semibold">Logout</button>
+          </div>
         </section>
 
         <!-- Divider -->
@@ -80,25 +74,73 @@
         <!-- My Recipes Section -->
         <section class="md:w-1/2 pl-0 md:pl-8 mt-8 md:mt-0 flex flex-col items-center" aria-labelledby="my-recipes">
           <h2 id="my-recipes" class="text-2xl font-bold mb-4 text-center">My Recipes</h2>
-          <div class="grid grid-cols-3 gap-4 mb-4 px-2 w-full">
-            <img src="assets/images/food 9.jpg" class="rounded w-full aspect-square object-cover" />
-            <img src="assets/images/ food 10.jpg" class="rounded w-full aspect-square object-cover" />
-            <img src="assets/images/food 11.jpg" class="rounded w-full aspect-square object-cover" />
-            <img src="assets/images/food 12.jpg" class="rounded w-full aspect-square object-cover" />
-            <img src="assets/images/food 13.jpg" class="rounded w-full aspect-square object-cover" />
-            <img src="assets/images/Food 6.jpg" class="rounded w-full aspect-square object-cover" />
-            <img src="assets/images/Food 3.jpg" class="rounded w-full aspect-square object-cover" />
-            <img src="assets/images/food 8.jpg" class="rounded w-full aspect-square object-cover" />
-            <img src="assets/images/Food 4.jpg" class="rounded w-full aspect-square object-cover" />
+          <div id="my-recipes-grid" class="grid grid-cols-3 gap-3 mb-4 w-full">
+            <div class="bg-gray-100 rounded aspect-square animate-pulse"></div>
+            <div class="bg-gray-100 rounded aspect-square animate-pulse"></div>
+            <div class="bg-gray-100 rounded aspect-square animate-pulse"></div>
           </div>
-          <div class="flex justify-center">
-            <button class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-1 rounded text-sm">See more</button>
-          </div>
+          <p id="my-recipes-empty" class="hidden text-gray-400 text-sm text-center py-4">No recipes yet. <a href="add-recipe.html" class="text-orange-500 underline">Create one!</a></p>
+          <a href="all-recipes.html" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-1 rounded text-sm">See All Recipes</a>
         </section>
 
       </div>
     </main>
 
   </div>
+
+  <script>
+    const API = 'http://localhost:5000';
+    const token = localStorage.getItem('token');
+
+    if (!token) { window.location.href = 'login.html?redirect=profilepage.html'; }
+
+    function doLogout() { localStorage.removeItem('token'); window.location.href = 'login.html'; }
+
+    async function loadProfile() {
+      try {
+        const res  = await fetch(API + '/api/user/me', { headers: { 'Authorization': 'Bearer ' + token } });
+        if (!res.ok) throw new Error('Unauthorized');
+        const user = await res.json();
+        document.getElementById('profile-name').textContent  = user.fullName || 'Unknown';
+        document.getElementById('profile-email').textContent = user.email || '';
+        document.getElementById('profile-bio').textContent   = user.bio || '';
+        if (user.profileImage && user.profileImage.url) {
+          document.getElementById('profile-img').src = user.profileImage.url;
+        }
+      } catch (e) {
+        if (e.message === 'Unauthorized') { localStorage.removeItem('token'); window.location.href = 'login.html'; }
+      }
+    }
+
+    async function loadMyRecipes() {
+      try {
+        const res  = await fetch(API + '/api/recipe/me', { headers: { 'Authorization': 'Bearer ' + token } });
+        const data = await res.json();
+        const recipes = data.recipes || data;
+        const grid  = document.getElementById('my-recipes-grid');
+        const empty = document.getElementById('my-recipes-empty');
+        document.getElementById('stat-recipes').textContent = recipes.length || 0;
+        if (!recipes.length) { grid.innerHTML = ''; empty.classList.remove('hidden'); return; }
+        grid.innerHTML = recipes.slice(0, 9).map(function(r) {
+          const img = (r.image && r.image.url) ? r.image.url : 'assets/Images/Food1.jpg';
+          return '<a href="recipe-detail.html?id=' + r._id + '" class="block">'
+            + '<img src="' + img + '" alt="' + (r.title||'') + '" class="rounded w-full aspect-square object-cover hover:opacity-80 transition-opacity" onerror="this.src=\'assets/Images/Food1.jpg\'" />'
+            + '</a>';
+        }).join('');
+      } catch (e) { document.getElementById('stat-recipes').textContent = '0'; }
+    }
+
+    async function loadFavCount() {
+      try {
+        const res  = await fetch(API + '/api/favorites', { headers: { 'Authorization': 'Bearer ' + token } });
+        const data = await res.json();
+        document.getElementById('stat-favs').textContent = (data || []).length;
+      } catch (e) { document.getElementById('stat-favs').textContent = '0'; }
+    }
+
+    loadProfile();
+    loadMyRecipes();
+    loadFavCount();
+  </script>
 </body>
 </html>
