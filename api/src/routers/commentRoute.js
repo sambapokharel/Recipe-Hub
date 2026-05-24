@@ -4,19 +4,26 @@ import auth from "../middlewares/auth.js";
 
 const router = express.Router();
 
-// Create a new comment for a recipe (protected)
+// ── Protected routes ──────────────────────────────────────────────────────────
+
+// Create a comment on a recipe
 router.post("/:recipeId/comments", auth, commentController.createComment);
 
-// Get all comments for logged in user
+// Get all comments made by the logged-in user
 router.get("/comments/me", auth, commentController.getLoggedInUserComments);
 
-// Get all comments for a specific recipe
-router.get("/:recipeId/comments", commentController.getCommentsByRecipeId);
-
-// Update a comment by ID (protected - only the owner can update)
+// Update a comment (owner only)
 router.put("/:commentId", auth, commentController.updateComment);
 
-// Delete a comment by ID (protected - only the owner can delete)
+// Delete a comment (owner only)
 router.delete("/:commentId", auth, commentController.deleteComment);
+
+// ── Public routes ─────────────────────────────────────────────────────────────
+
+// Get total comment count for a recipe (lightweight — no pagination)
+router.get("/:recipeId/comments/count", commentController.getCommentCount);
+
+// Get paginated comments for a recipe
+router.get("/:recipeId/comments", commentController.getCommentsByRecipeId);
 
 export default router;
