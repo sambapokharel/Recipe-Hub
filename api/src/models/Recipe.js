@@ -1,18 +1,31 @@
 import mongoose from "mongoose";
 
 const recipeSchema = new mongoose.Schema({
-  title: { type: String, required: true },
-  description: { type: String },
-  ingredients: [String],
+  title: {
+    type: String,
+    required: [true, "Title is required"],
+    trim: true,
+  },
+  description: { type: String, trim: true },
+  ingredients: [{ type: String, trim: true }],
   instructions: {
     type: [String],
-    required: true,
+    required: [true, "Instructions are required"],
   },
-  preparationTime: { type: Number, required: true }, // in minutes
-  servings: { type: Number, required: true },
-  nutrients: [String],
-  image: {  
-    
+  preparationTime: {
+    type: Number,
+    required: [true, "Preparation time is required"],
+    min: 0,
+  }, // in minutes
+  cookingTime: { type: Number, default: 0, min: 0 }, // in minutes
+  servings: {
+    type: Number,
+    required: [true, "Servings is required"],
+    min: 1,
+  },
+  nutrients: [{ type: String, trim: true }],
+  tags: [{ type: String, trim: true, lowercase: true }],
+  image: {
     url: { type: String, default: "" },
     public_id: { type: String, default: "" },
   },
@@ -24,7 +37,7 @@ const recipeSchema = new mongoose.Schema({
   createdBy: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",
-    required: [true, "User is required!"],
+    required: [true, "User is required"],
   },
   ratings: [
     {
@@ -48,7 +61,12 @@ const recipeSchema = new mongoose.Schema({
     immutable: true,
   },
 });
-recipeSchema.index({ title: 1, createdBy: 1 }, { unique: true }); // Ensuring unique recipes per user
+
+// Unique recipe title per user
+recipeSchema.index({ title: 1, createdBy: 1 }, { unique: true });
+
+// Full-text search index on title, description and tags
+recipeSchema.index({ title: "text", description: "text", tags: "text" });
 
 const recipeModel = mongoose.model("Recipe", recipeSchema);
 
