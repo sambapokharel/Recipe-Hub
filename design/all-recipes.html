@@ -299,20 +299,38 @@
         displayedRecipes >= filteredRecipes.length ? 'none' : 'block';
     }
 
-    // Filter functionality
+    // Filter functionality — "trending" = top rated, "liked" = most ratings, "recent" = newest
     document.querySelectorAll('.filter-btn').forEach(btn => {
-      btn.addEventListener('click', function() {
+      btn.addEventListener('click', async function() {
         document.querySelectorAll('.filter-btn').forEach(b => {
           b.classList.remove('bg-purple-600', 'text-white', 'active');
           b.classList.add('bg-gray-200', 'text-gray-700');
         });
-        
         this.classList.remove('bg-gray-200', 'text-gray-700');
         this.classList.add('bg-purple-600', 'text-white', 'active');
-        
+
         currentFilter = this.dataset.filter;
         displayedRecipes = 6;
-        renderRecipes();
+
+        if (currentFilter === 'trending') {
+          // Top rated from API
+          try {
+            const res  = await fetch(`${API_BASE_URL}/api/recipe/top`);
+            const data = await res.json();
+            recipes = Array.isArray(data) ? data : (data.recipes || []);
+            renderRecipes();
+          } catch (e) { renderRecipes(); }
+        } else if (currentFilter === 'liked') {
+          // Sort by number of ratings
+          recipes = [...recipes].sort((a, b) => (b.ratings?.length || 0) - (a.ratings?.length || 0));
+          renderRecipes();
+        } else if (currentFilter === 'recent') {
+          // Sort by newest
+          recipes = [...recipes].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+          renderRecipes();
+        } else {
+          fetchRecipesFromAPI();
+        }
       });
     });
 
