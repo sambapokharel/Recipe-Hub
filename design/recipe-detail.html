@@ -145,25 +145,25 @@
   <!-- Ingredients + Nutrition -->
   <div class="grid md:grid-cols-2 gap-8 mb-8">
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-      <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-        <span class="text-orange-500">&#127859;</span> Ingredients
+      <h2 class="text-xl font-bold text-gray-900 mb-5 flex items-center gap-2" id="ingredients-heading">
+        <span class="text-orange-500" aria-hidden="true">&#127859;</span> Ingredients
       </h2>
-      <ul id="ingredients-list" class="space-y-2 text-gray-700 text-sm"></ul>
+      <ul id="ingredients-list" class="space-y-3 text-gray-700 text-sm" aria-labelledby="ingredients-heading" role="list"></ul>
     </div>
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-      <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-        <span class="text-green-500">&#129362;</span> Nutrition
+      <h2 class="text-xl font-bold text-gray-900 mb-5 flex items-center gap-2" id="nutrition-heading">
+        <span class="text-green-500" aria-hidden="true">&#129362;</span> Nutrition
       </h2>
-      <ul id="nutrients-list" class="space-y-2 text-gray-700 text-sm"></ul>
+      <ul id="nutrients-list" class="space-y-3 text-gray-700 text-sm" aria-labelledby="nutrition-heading" role="list"></ul>
     </div>
   </div>
 
   <!-- Instructions -->
   <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
-    <h2 class="text-xl font-bold text-gray-900 mb-5 flex items-center gap-2">
-      <span class="text-blue-500">&#128221;</span> Instructions
+    <h2 class="text-xl font-bold text-gray-900 mb-5 flex items-center gap-2" id="instructions-heading">
+      <span class="text-blue-500" aria-hidden="true">&#128221;</span> Instructions
     </h2>
-    <ol id="instructions-list" class="space-y-4"></ol>
+    <ol id="instructions-list" class="space-y-5" aria-labelledby="instructions-heading"></ol>
   </div>
 
   <!-- Rating -->
