@@ -62,6 +62,15 @@ const recipeSchema = new mongoose.Schema({
   },
 });
 
+// Virtual: total time = prep + cook
+recipeSchema.virtual("totalTime").get(function () {
+  return (this.preparationTime || 0) + (this.cookingTime || 0);
+});
+
+// Include virtuals when converting to JSON/Object
+recipeSchema.set("toJSON",   { virtuals: true });
+recipeSchema.set("toObject", { virtuals: true });
+
 // Unique recipe title per user
 recipeSchema.index({ title: 1, createdBy: 1 }, { unique: true });
 
