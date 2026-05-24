@@ -1,39 +1,43 @@
 import userService from "../services/userService.js";
 
+// Update current logged-in user (uses req.user._id — no /:id param needed)
 const updateUser = async (req, res) => {
   try {
     const currUserId = req.user._id;
-    const input = req.body;
-    const userId = req.params.id;
-    const file = req.file;
-    const data = await userService.update(userId, currUserId, input, file);
-
-    res.status(201).json(data);
+    const data = await userService.update(
+      currUserId.toString(),
+      currUserId.toString(),
+      req.body,
+      req.file
+    );
+    res.status(200).json(data);
   } catch (error) {
-    res.status(500).send(error.message);
+    const status = error.statusCode || 500;
+    res.status(status).json({ message: error.message });
   }
 };
-//delete user
+
+// Delete user by ID (admin or self)
 const deleteUser = async (req, res) => {
   try {
     const currUser = req.user;
-    const userId = req.params.id;
+    const userId   = req.params.id;
     await userService.remove(userId, currUser);
-
-    res.status(201).send("User Successfully Removed!");
+    res.status(200).json({ message: "User successfully removed." });
   } catch (error) {
-    res.status(error.statusCode || 500).send(error.message);
+    const status = error.statusCode || 500;
+    res.status(status).json({ message: error.message });
   }
 };
-// get the logged in user
+
+// Get current logged-in user profile
 const getCurrentUser = async (req, res) => {
   try {
-    const currUser = req.user._id;
-    const data = await userService.getMe(currUser);
-
+    const data = await userService.getMe(req.user._id);
     res.status(200).json(data);
   } catch (error) {
-    res.status(error.statusCode || 500).send(error.message);
+    const status = error.statusCode || 500;
+    res.status(status).json({ message: error.message });
   }
 };
 
