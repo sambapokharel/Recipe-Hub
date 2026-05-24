@@ -63,27 +63,18 @@ const update = async (userId, currUserId, data, file) => {
 
 //delete the user
 const remove = async (userId, currUser) => {
+  // Check existence first before authorization
   const user = await userModel.findById(userId);
-  console.log(currUser.role);
-
-  //check if the user is authorized or not
-  if (user._id.toString() != currUser._id && !currUser.role.includes("ADMIN")) {
-    throw {
-      message: "Unauthorized!",
-      statusCode: 403,
-    };
+  if (!user) {
+    throw { message: "User does not exist!", statusCode: 404 };
   }
 
-  if (!user) {
-    throw {
-      message: "User does not exists!",
-      statusCode: 404,
-    };
+  if (user._id.toString() !== currUser._id.toString() && !currUser.role.includes("admin")) {
+    throw { message: "Unauthorized!", statusCode: 403 };
   }
 
   if (user.profileImage?.public_id) {
     await cloudinary.uploader.destroy(user.profileImage.public_id);
-    console.log("Deleted");
   }
 
   await userModel.findByIdAndDelete(userId);
