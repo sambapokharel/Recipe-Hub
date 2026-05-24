@@ -1,5 +1,6 @@
 import categoryModel from "../models/Category.js";
 import RecipeModel from "../models/Recipe.js";
+import CommentModel from "../models/Comment.js";
 import UserModel from "../models/User.js";
 import uploadImages from "../utils/file.js";
 import { promptMessage } from "../constants/promptMessage.js";
@@ -7,28 +8,19 @@ import geminiReply from "../utils/gemini.js";
 import cloudinary from "cloudinary";
 
 const create = async (data, file, createdBy) => {
-  //checking if the category exists or not
   const categoryExists = await categoryModel.findById(data.category);
+  if (!categoryExists) throw new Error("Category not found");
 
-  if (!categoryExists) {
-    throw new Error("Category not found");
-  }
-
-  const promptNutrients = promptMessage.PROMPT_RECIPE_NUTRIENTS;
-  const promptDescription = promptMessage.PROMPT_RECIPE_DESCRIPTION;
-
-  //  replacing placeholders in the prompt messages
-  const nutrientsPrompt = promptNutrients
+  const nutrientsPrompt = promptMessage.PROMPT_RECIPE_NUTRIENTS
     .replace("$s", data.title)
-    .replace("$s", data.description)
+    .replace("$s", data.description || "")
     .replace("$s", data.preparationTime)
     .replace("$s", data.servings)
     .replace("$s", data.ingredients)
     .replace("$s", data.instructions)
     .replace("$s", categoryExists.name);
 
-  // replacing placeholders in the description prompt
-  const descriptionPrompt = promptDescription
+  const descriptionPrompt = promptMessage.PROMPT_RECIPE_DESCRIPTION
     .replace("$s", data.title)
     .replace("$s", data.preparationTime)
     .replace("$s", data.servings)
@@ -36,252 +28,269 @@ const create = async (data, file, createdBy) => {
     .replace("$s", data.instructions)
     .replace("$s", categoryExists.name);
 
-  // getting nutrients from Gemini AI and uploading the image to cloudinary
   const [nutrientsResponse, descriptionResponse] = await Promise.all([
     geminiReply(nutrientsPrompt),
     geminiReply(descriptionPrompt),
   ]);
+
   if (typeof data.ingredients === "string") {
-    try {
-      data.ingredients = JSON.parse(data.ingredients);
-    } catch (err) {
-      console.error("Error parsing ingredients:", err);
-    }
+    try { data.ingredients = JSON.parse(data.ingredients); }
+    catch { data.ingredients = data.ingredients.split(",").map((i) => i.trim()); }
+  }
+
+  if (typeof data.tags === "string") {
+    try { data.tags = JSON.parse(data.tags); }
+    catch { data.tags = data.tags.split(",").map((t) => t.trim().toLowerCase()); }
   }
 
   const recipe = await RecipeModel.create({
-    ...data,
-    createdBy: createdBy._id,
-    nutrients:
-      data.nutrients ??
-      nutrientsResponse
-        .split("\n")
-        .map((item) => item.trim())
-        .filter((item) => item),
+    title: data.title,
     description: data.description ?? descriptionResponse,
-    image: { url: "", public_id: "" }, //placeholder
+    ingredients: data.ingredients,
+    instructions: typeof data.instructions === "string"
+      ? JSON.parse(data.instructions)
+      : data.instructions,
+    preparationTime: Number(data.preparationTime),
+    cookingTime: Number(data.cookingTime) || 0,
+    servings: Number(data.servings),
+    nutrients: data.nutrients
+      ? (typeof data.nutrients === "string" ? JSON.parse(data.nutrients) : data.nutrients)
+      : nutrientsResponse.split("\n").map((item) => item.trim()).filter(Boolean),
+    tags: data.tags || [],
+    category: data.category,
+    createdBy: createdBy._id,
+    image: { url: "", public_id: "" },
   });
 
   if (file) {
-    // random string for uniqueness in filename
-    const filename = recipe._id.toString();
-    const uploadedImage = await uploadImages(file, filename);
-
-    recipe.image = {
-      url: uploadedImage.secure_url,
-      public_id: uploadedImage.public_id,
-    };
+    const uploadedImage = await uploadImages(file, recipe._id.toString());
+    recipe.image = { url: uploadedImage.secure_url, public_id: uploadedImage.public_id };
     await recipe.save();
   }
-  return recipe;
+
+  return recipe.populate([
+    { path: "createdBy", select: "fullName profileImage" },
+    { path: "category", select: "name image" },
+  ]);
 };
 
-// Update Recipes
 const update = async (data, file, user, recipeId) => {
-  //check if the recipe exists
   const recipe = await RecipeModel.findById(recipeId);
+  if (!recipe) throw new Error("Recipe not found");
 
-  if (!recipe) {
-    throw new Error("Recipe not found");
-  }
-
-  //ownership checking
   if (!recipe.createdBy.equals(user._id)) {
     throw new Error("You are not authorized to update this recipe");
   }
 
-  let uploadedImage = "";
+  if (typeof data.ingredients === "string") {
+    try { data.ingredients = JSON.parse(data.ingredients); }
+    catch { data.ingredients = data.ingredients.split(",").map((i) => i.trim()); }
+  }
 
+  if (typeof data.tags === "string") {
+    try { data.tags = JSON.parse(data.tags); }
+    catch { data.tags = data.tags.split(",").map((t) => t.trim().toLowerCase()); }
+  }
+
+  let imageUpdate = recipe.image;
   if (file) {
-    //delete the old image from cloudinary
     if (recipe.image?.public_id) {
       await cloudinary.uploader.destroy(recipe.image.public_id);
     }
-
-    const filename = recipe._id.toString();
-
-    uploadedImage = await uploadImages(file, filename);
+    const uploadedImage = await uploadImages(file, recipe._id.toString());
+    imageUpdate = { url: uploadedImage.secure_url, public_id: uploadedImage.public_id };
   }
 
-  const updatedRecipe = await RecipeModel.findByIdAndUpdate(
-    recipeId,
-    {
-      ...data,
-      image: uploadedImage
-        ? { url: uploadedImage.secure_url, public_id: uploadedImage.public_id }
-        : recipe.image,
-    },
-    { new: true }
-  );
+  const updatePayload = {
+    ...(data.title && { title: data.title }),
+    ...(data.description && { description: data.description }),
+    ...(data.ingredients && { ingredients: data.ingredients }),
+    ...(data.instructions && { instructions: data.instructions }),
+    ...(data.preparationTime !== undefined && { preparationTime: Number(data.preparationTime) }),
+    ...(data.cookingTime !== undefined && { cookingTime: Number(data.cookingTime) }),
+    ...(data.servings !== undefined && { servings: Number(data.servings) }),
+    ...(data.nutrients && { nutrients: data.nutrients }),
+    ...(data.tags && { tags: data.tags }),
+    ...(data.category && { category: data.category }),
+    image: imageUpdate,
+  };
 
-  return updatedRecipe;
+  return RecipeModel.findByIdAndUpdate(recipeId, updatePayload, { new: true })
+    .populate("createdBy", "fullName profileImage")
+    .populate("category", "name image");
 };
-//rate recipes
-const rateRecipe = async (recipeId, rating, userId) => {
-  // Fetch recipe first
-  const recipe = await RecipeModel.findById(recipeId);
 
-  if (!recipe) {
-    throw new Error("Recipe not found");
+const rateRecipe = async (recipeId, rating, userId) => {
+  const parsedRating = Number(rating);
+  if (isNaN(parsedRating) || parsedRating < 1 || parsedRating > 5) {
+    throw new Error("Rating must be a number between 1 and 5");
   }
 
-  let ratings = recipe.ratings || [];
+  const recipe = await RecipeModel.findById(recipeId);
+  if (!recipe) throw new Error("Recipe not found");
 
-  // Check if user already rated
-  const existingRatingIndex = ratings.findIndex(
+  const ratings = recipe.ratings || [];
+  const existingIndex = ratings.findIndex(
     (r) => r.user.toString() === userId.toString()
   );
 
-  if (existingRatingIndex !== -1) {
-    // Update existing rating
-    ratings[existingRatingIndex].score = rating;
+  if (existingIndex !== -1) {
+    ratings[existingIndex].score = parsedRating;
   } else {
-    // Add new rating
-    ratings.push({ user: userId, score: rating });
+    ratings.push({ user: userId, score: parsedRating });
   }
 
-  // Calculate average rating (rounded to 1 decimal place)
-  let avgRating = ratings.reduce((sum, r) => sum + r.score, 0) / ratings.length;
-  avgRating = Math.round(avgRating * 10) / 10; // e.g. 4.36 → 4.4
+  const avgRating =
+    Math.round((ratings.reduce((sum, r) => sum + r.score, 0) / ratings.length) * 10) / 10;
 
-  // Update in DB
-  const updatedRecipe = await RecipeModel.findByIdAndUpdate(
+  return RecipeModel.findByIdAndUpdate(
     recipeId,
-    {
-      $set: {
-        ratings: ratings,
-        averageRating: avgRating,
-      },
-    },
-    { new: true } // return updated document
-  );
-
-  return updatedRecipe;
-};
-
-//get recipes by id
-const getById = async (id) => {
-  const recipes = await RecipeModel.findById(id)
+    { $set: { ratings, averageRating: avgRating } },
+    { new: true }
+  )
     .populate("createdBy", "fullName profileImage")
     .populate("category", "name image");
+};
 
-  if (!recipes) {
-    throw new Error("Recipe not found");
-  }
+const getById = async (id) => {
+  const recipe = await RecipeModel.findById(id)
+    .populate("createdBy", "fullName profileImage bio")
+    .populate("category", "name image");
 
-  return recipes;
+  if (!recipe) throw new Error("Recipe not found");
+
+  const commentCount = await CommentModel.countDocuments({ recipe: id });
+  return { ...recipe.toObject(), commentCount };
 };
 
 const getAll = async (page, limit) => {
   const skip = (page - 1) * limit;
-  const recipes = await RecipeModel.find()
-    .populate("createdBy", "fullName profileImage")
-    .populate("category", "name image")
-    .skip(skip)
-    .limit(limit);
+  const [recipes, total] = await Promise.all([
+    RecipeModel.find()
+      .populate("createdBy", "fullName profileImage")
+      .populate("category", "name image")
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit),
+    RecipeModel.countDocuments(),
+  ]);
 
-  if (recipes.length === 0) {
-    throw new Error("No recipes found");
-  }
-
-  return recipes;
+  return {
+    recipes,
+    pagination: { total, page, limit, totalPages: Math.ceil(total / limit) },
+  };
 };
-
-// get recipes by name
 
 const getByName = async (name, page, limit) => {
   const skip = (page - 1) * limit;
-  const recipes = await RecipeModel.find({
-    title: { $regex: `^${name}`, $options: "i" },
-  })
-    .populate("createdBy", "fullName profileImage")
-    .populate("category", "name image")
-    .skip(skip)
-    .limit(limit);
+  const query = { title: { $regex: name, $options: "i" } };
 
-  if (recipes.length === 0) {
-    throw new Error("No recipes found");
-  }
+  const [recipes, total] = await Promise.all([
+    RecipeModel.find(query)
+      .populate("createdBy", "fullName profileImage")
+      .populate("category", "name image")
+      .skip(skip)
+      .limit(limit),
+    RecipeModel.countDocuments(query),
+  ]);
 
-  return recipes;
+  if (recipes.length === 0) throw new Error("No recipes found");
+
+  return {
+    recipes,
+    pagination: { total, page, limit, totalPages: Math.ceil(total / limit) },
+  };
 };
 
-//get recipes by user
 const getByUser = async (name, page, limit) => {
   const skip = (page - 1) * limit;
-  const user = await UserModel.find({
-    fullName: { $regex: `^${name}`, $options: "i" },
-  });
+  const users = await UserModel.find({ fullName: { $regex: `^${name}`, $options: "i" } });
+  if (users.length === 0) throw new Error("User not found");
 
-  if (user.length === 0) {
-    throw new Error("User not found");
-  }
-  const userIds = user.map((u) => u._id);
+  const userIds = users.map((u) => u._id);
+  const query = { createdBy: { $in: userIds } };
 
-  const recipes = await RecipeModel.find({ createdBy: { $in: userIds } })
-    .populate("createdBy", "fullName profileImage")
-    .populate("category", "name image")
-    .skip(skip)
-    .limit(limit);
+  const [recipes, total] = await Promise.all([
+    RecipeModel.find(query)
+      .populate("createdBy", "fullName profileImage")
+      .populate("category", "name image")
+      .skip(skip)
+      .limit(limit),
+    RecipeModel.countDocuments(query),
+  ]);
 
-  if (recipes.length === 0) {
-    throw new Error("No recipes found for this user");
-  }
+  if (recipes.length === 0) throw new Error("No recipes found for this user");
 
-  return recipes;
+  return {
+    recipes,
+    pagination: { total, page, limit, totalPages: Math.ceil(total / limit) },
+  };
 };
 
-//delete recipes
+const deleteRecipe = async (id, user) => {
+  const recipe = await RecipeModel.findById(id);
+  if (!recipe) throw new Error("Recipe not found");
 
-const deleteRecipe = async (id) => {
-  const recipe = await getById(id);
-
-  if (!recipe) {
-    throw new Error("Recipe not found");
+  if (!recipe.createdBy.equals(user._id) && !user.role?.includes("admin")) {
+    throw new Error("You are not authorized to delete this recipe");
   }
 
-  // Delete image from Cloudinary if exists
   if (recipe.image?.public_id) {
     await cloudinary.uploader.destroy(recipe.image.public_id);
   }
 
-  const deletedRecipe = await RecipeModel.findByIdAndDelete(id);
+  // Cascade delete comments when recipe is deleted
+  await Promise.all([
+    RecipeModel.findByIdAndDelete(id),
+    CommentModel.deleteMany({ recipe: id }),
+  ]);
 
-  return deletedRecipe;
+  return { message: "Recipe deleted successfully" };
 };
 
-//get created recipe by the logged in user
 const getMe = async (currUser, page, limit) => {
   const skip = (page - 1) * limit;
+  const query = { createdBy: currUser._id };
 
-  const recipe = await RecipeModel.find({
-    createdBy: currUser._id,
-  });
-  const recipeIds = recipe.map((recipe) => recipe._id);
+  const [recipes, total] = await Promise.all([
+    RecipeModel.find(query)
+      .populate("category", "name image")
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit),
+    RecipeModel.countDocuments(query),
+  ]);
 
-  const recipes = await RecipeModel.find({ _id: { $in: recipeIds } })
-    .skip(skip)
-    .limit(limit);
-
-  if (recipes.length === 0) {
-    throw new Error("No Recipes Created.");
-  }
-
-  return recipes;
+  return {
+    recipes,
+    pagination: { total, page, limit, totalPages: Math.ceil(total / limit) },
+  };
 };
 
 const getTopRecipes = async () => {
-  const recipes = await RecipeModel.find().sort({ averageRating: -1 }).limit(5)
+  return RecipeModel.find({ averageRating: { $gt: 0 } })
+    .sort({ averageRating: -1 })
+    .limit(5)
     .populate("createdBy", "fullName profileImage")
-    .populate("category", "name image")
+    .populate("category", "name image");
+};
 
+const getRelatedRecipes = async (recipeId, categoryId, limit = 4) => {
+  return RecipeModel.find({ category: categoryId, _id: { $ne: recipeId } })
+    .sort({ averageRating: -1 })
+    .limit(limit)
+    .populate("createdBy", "fullName profileImage")
+    .populate("category", "name image");
+};
 
-  if (recipes.length === 0) {
-    throw new Error("No recipes found for this user");
-  }
+const getUserRating = async (recipeId, userId) => {
+  const recipe = await RecipeModel.findById(recipeId).select("ratings");
+  if (!recipe) throw new Error("Recipe not found");
 
-  return recipes;
-}
+  const found = recipe.ratings.find((r) => r.user.toString() === userId.toString());
+  return found ? found.score : null;
+};
+
 export default {
   create,
   update,
@@ -292,5 +301,7 @@ export default {
   getByUser,
   deleteRecipe,
   getMe,
-  getTopRecipes
+  getTopRecipes,
+  getRelatedRecipes,
+  getUserRating,
 };
