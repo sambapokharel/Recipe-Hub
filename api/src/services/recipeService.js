@@ -165,8 +165,10 @@ const getAll = async (page, limit) => {
 };
 
 const getByName = async (name, page, limit) => {
-  const skip  = (page - 1) * limit;
-  const query = { title: { $regex: name, $options: "i" } };
+  const skip = (page - 1) * limit;
+  // Escape special regex chars to prevent injection, use partial match (no ^ anchor)
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const query   = { title: { $regex: escaped, $options: "i" } };
   const [recipes, total] = await Promise.all([
     RecipeModel.find(query).populate(RECIPE_LIST_POPULATE).skip(skip).limit(limit).lean(),
     RecipeModel.countDocuments(query),
