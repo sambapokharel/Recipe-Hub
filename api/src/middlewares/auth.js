@@ -1,29 +1,30 @@
 import jwt from "../utils/jwt.js";
 
 const auth = async (req, res, next) => {
-
-  const authHeader = req.headers.authorization;
-
   let authToken;
 
+  // 1. Check Authorization header first (Bearer token)
+  const authHeader = req.headers.authorization;
   if (authHeader && authHeader.startsWith("Bearer ")) {
     authToken = authHeader.split(" ")[1];
-  } else {
-    const cookie = req.headers.cookie;
+  }
 
-    if (!cookie) return res.status(401).send("User not authenticated.");
+  // 2. Fall back to cookie (use cookie-parser's req.cookies — not manual string split)
+  if (!authToken && req.cookies && req.cookies.authToken) {
+    authToken = req.cookies.authToken;
+  }
 
-    authToken = cookie.split("=")[1];
+  if (!authToken) {
+    return res.status(401).json({ message: "Authentication required. Please log in." });
   }
 
   try {
     const data = await jwt.verifyJwt(authToken);
-
     req.user = data;
-
     next();
   } catch (error) {
-    res.status(401).send("Invalid auth token.");
-  };
+    return res.status(401).json({ message: "Invalid or expired token. Please log in again." });
+  }
 };
+
 export default auth;
