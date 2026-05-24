@@ -1,49 +1,49 @@
 import userModel from "../models/User.js";
-
 import bcrypt from "bcryptjs";
 
 const register = async (data) => {
-  const user = await userModel.findOne({ email: data.email });
+  const existing = await userModel.findOne({ email: data.email });
+  if (existing) {
+    const err = new Error("An account with this email already exists.");
+    err.statusCode = 409;
+    throw err;
+  }
 
-  if (user) throw { message: "User already exists!" };
-
-  const hashedPassword = bcrypt.hashSync(data.password); // Password hashing
+  const hashedPassword = bcrypt.hashSync(data.password, 10);
   const userData = await userModel.create({
-    ...data,
+    fullName: data.fullName,
+    email: data.email,
     password: hashedPassword,
   });
+
   const userObj = userData.toObject();
   delete userObj.password;
-
   return userObj;
 };
 
 const login = async (data) => {
-  const userData = await userModel.findOne({ email: data.email });
-
-  if (!data.email || !data.password)
-    throw {
-      statusCode: 400,
-      message: "Please fill both email and password.",
-    };
-  if (!userData) {
-    throw {
-      statusCode: 401,
-      message: "Incorrect email or password!",
-    };
+  if (!data.email || !data.password) {
+    const err = new Error("Please provide both email and password.");
+    err.statusCode = 400;
+    throw err;
   }
-  const isPasswordMatch = bcrypt.compareSync(data.password, userData.password); // Comparing hashed Password
 
+  const userData = await userModel.findOne({ email: data.email });
+  if (!userData) {
+    const err = new Error("Incorrect email or password.");
+    err.statusCode = 401;
+    throw err;
+  }
+
+  const isPasswordMatch = bcrypt.compareSync(data.password, userData.password);
   if (!isPasswordMatch) {
-    throw {
-      statusCode: 401,
-      message: "Incorrect email or password!",
-    };
+    const err = new Error("Incorrect email or password.");
+    err.statusCode = 401;
+    throw err;
   }
 
   const userObj = userData.toObject();
   delete userObj.password;
-
   return userObj;
 };
 
