@@ -4,35 +4,28 @@ import auth from "../middlewares/auth.js";
 
 const router = express.Router();
 
-router.post("/", recipeController.createRecipe);
-
-// Rate a recipe (protected)
+// ── Protected routes ──────────────────────────────────────────────────────────
+router.post("/",        auth, recipeController.createRecipe);
 router.post("/:id/rate", auth, recipeController.rateRecipe);
+router.put("/:id",      auth, recipeController.updateRecipe);
+router.delete("/:id",   auth, recipeController.deleteRecipe);
 
-//Update a recipe
-router.put("/:id", recipeController.updateRecipe);
+// Get logged-in user's rating for a specific recipe
+router.get("/:id/my-rating", auth, recipeController.getUserRating);
 
-// Get all recipes
-router.get("/", recipeController.getAllRecipes);
-
-// Get recipes by user (protected)
-router.get("/user/:name", auth, recipeController.getByUser);
-
-// Get recipe by name
-router.get("/name/:name", recipeController.getByName);
-
-//get the logged in user created recipes
+// Get logged-in user's own recipes
 router.get("/me", auth, recipeController.getCurrentUserRecipes);
 
-// get the top 5 recipes with greatest ratings
-router.get("/top", recipeController.getTopRecipes);
+// ── Public routes ─────────────────────────────────────────────────────────────
+router.get("/",              recipeController.getAllRecipes);
+router.get("/top",           recipeController.getTopRecipes);
+router.get("/user/:name",    recipeController.getByUser);
+router.get("/name/:name",    recipeController.getByName);
 
-// Get recipe by id
-router.get("/:id", recipeController.getRecipeById);
+// Related recipes for a given recipe — ?categoryId=<id>&limit=<n>
+router.get("/:id/related",   recipeController.getRelatedRecipes);
 
-//delete recipe
-router.delete("/:id", auth, recipeController.deleteRecipe);
-
-
+// Single recipe by ID — must be last to avoid swallowing /me, /top, etc.
+router.get("/:id",           recipeController.getRecipeById);
 
 export default router;
