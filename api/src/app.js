@@ -32,7 +32,22 @@ connectCloudinary();
 app.use(bodyParser.json());
 app.use(cookieParser());
 app.use(logger);
-app.use(cors({ origin: config.appUrl }));
+app.use(cors({
+  origin: function (origin, callback) {
+    // Allow requests with no origin (mobile apps, curl, Postman)
+    if (!origin) return callback(null, true);
+    const allowed = [
+      config.appUrl,
+      "http://localhost:3000",
+      "http://127.0.0.1:3000",
+      "http://localhost:5500",
+      "http://127.0.0.1:5500",
+    ].filter(Boolean);
+    if (allowed.includes(origin)) return callback(null, true);
+    return callback(new Error("Not allowed by CORS"));
+  },
+  credentials: true,
+}));
 
 // Sanitize all incoming request bodies and params
 app.use(sanitizeBody);
