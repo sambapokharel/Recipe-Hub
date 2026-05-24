@@ -1,415 +1,702 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Recipe Detail</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recipe Detail - RecipeHub</title>
+  <link rel="icon" href="favicon.ico" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .skeleton{background:linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;}
+    @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+    .star-row{display:flex;flex-direction:row-reverse;justify-content:center;gap:.25rem;}
+    .star-row input{display:none;}
+    .star-row label{font-size:2rem;color:#d1d5db;cursor:pointer;transition:color .15s;}
+    .star-row input:checked ~ label,.star-row label:hover,.star-row label:hover ~ label{color:#f59e0b;}
+  </style>
 </head>
-<body class="bg-gray-50 text-gray-800">
-  <!-- Navbar (can be copied from all-recipes.html or a generic layout) -->
-  <nav class="bg-white shadow-lg flex items-center justify-between px-4 py-3 sm:px-8">
-    <!-- Mobile Menu Icon (visible on small only) -->
-    <div class="sm:hidden">
-      <button class="text-3xl font-bold text-gray-700">=</button>
-    </div>
+<body class="bg-gray-50 text-gray-800 font-sans">
 
-    <!-- Logo (visible on sm and above) -->
-    <div class="hidden sm:block">
-      <img
-        class="w-40"
-        src="assets/images/recipehub-black-text.png"
-        alt="logo"
-      />
-    </div>
-
-    <!-- Search Bar (centered, always visible) -->
-    <div class="flex-1 flex justify-center px-2">
-      <div class="relative w-full max-w-xs">
-        <input
-          type="text"
-          placeholder="Search"
-          class="w-full pl-10 pr-3 py-1.5 rounded-full bg-purple-100 text-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-300 text-sm"
-        />
-        <svg
-          class="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          viewBox="0 0 24 24"
-        >
-          <circle cx="11" cy="11" r="8" />
-          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+<!-- NAVBAR -->
+<nav class="bg-white shadow-md sticky top-0 z-40">
+  <div class="max-w-7xl mx-auto px-4 sm:px-8 flex items-center justify-between h-16">
+    <a href="index.html" class="hidden sm:block">
+      <img class="w-36" src="assets/Images/recipehub-black-text.png" alt="RecipeHub" />
+    </a>
+    <button id="mobile-menu-btn" class="sm:hidden text-2xl text-gray-700" aria-label="Open menu">&#9776;</button>
+    <div class="flex-1 flex justify-center px-4">
+      <form id="search-form" class="relative w-full max-w-sm" role="search">
+        <input id="search-input" type="search" placeholder="Search recipes..." aria-label="Search recipes"
+          class="w-full pl-10 pr-4 py-2 rounded-full bg-purple-50 border border-purple-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400" />
+        <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
         </svg>
+      </form>
+    </div>
+    <div class="hidden sm:flex items-center gap-8">
+      <a href="index.html" class="font-semibold text-gray-700 hover:text-orange-500 transition-colors">Home</a>
+      <a href="all-recipes.html" class="font-semibold text-gray-700 hover:text-orange-500 transition-colors">Recipes</a>
+      <a href="about.html" class="font-semibold text-gray-700 hover:text-orange-500 transition-colors">About</a>
+      <div id="nav-auth-area"></div>
+    </div>
+  </div>
+  <div id="mobile-menu" class="hidden sm:hidden bg-white border-t px-4 py-3 space-y-2">
+    <a href="index.html" class="block font-semibold text-gray-700">Home</a>
+    <a href="all-recipes.html" class="block font-semibold text-gray-700">Recipes</a>
+    <a href="about.html" class="block font-semibold text-gray-700">About</a>
+    <div id="mobile-auth-area" class="pt-2"></div>
+  </div>
+</nav>
+
+<!-- SKELETON LOADER -->
+<div id="skeleton-loader" class="max-w-5xl mx-auto px-4 py-8 space-y-6">
+  <div class="skeleton h-8 w-2/3 rounded"></div>
+  <div class="skeleton h-5 w-1/3 rounded"></div>
+  <div class="skeleton h-72 w-full rounded-xl"></div>
+  <div class="flex gap-6">
+    <div class="skeleton h-4 w-24 rounded"></div>
+    <div class="skeleton h-4 w-24 rounded"></div>
+    <div class="skeleton h-4 w-24 rounded"></div>
+  </div>
+  <div class="grid grid-cols-2 gap-6">
+    <div class="space-y-2">
+      <div class="skeleton h-5 w-1/2 rounded"></div>
+      <div class="skeleton h-4 w-full rounded"></div>
+      <div class="skeleton h-4 w-full rounded"></div>
+    </div>
+    <div class="space-y-2">
+      <div class="skeleton h-5 w-1/2 rounded"></div>
+      <div class="skeleton h-4 w-full rounded"></div>
+      <div class="skeleton h-4 w-full rounded"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ERROR STATE -->
+<div id="error-state" class="hidden max-w-5xl mx-auto px-4 py-20 text-center">
+  <div class="text-6xl mb-4">&#128577;</div>
+  <h2 class="text-2xl font-bold text-gray-700 mb-2">Recipe Not Found</h2>
+  <p id="error-message" class="text-gray-500 mb-6">We could not load this recipe.</p>
+  <a href="all-recipes.html" class="inline-block bg-orange-500 text-white px-6 py-2 rounded-lg hover:bg-orange-600 transition-colors">Browse Recipes</a>
+</div>
+
+<!-- MAIN CONTENT -->
+<main id="recipe-content" class="hidden max-w-5xl mx-auto px-4 py-8">
+
+  <!-- Header -->
+  <div class="mb-6">
+    <div class="flex flex-wrap items-center gap-2 mb-2">
+      <a id="recipe-category-link" href="#"
+        class="text-xs font-semibold uppercase tracking-wide bg-orange-100 text-orange-600 px-3 py-1 rounded-full hover:bg-orange-200 transition-colors">
+        Category
+      </a>
+      <div id="recipe-tags" class="flex flex-wrap gap-1"></div>
+    </div>
+    <h1 id="recipe-title" class="text-3xl md:text-4xl font-bold text-gray-900 mb-3">Loading...</h1>
+    <div class="flex flex-wrap items-center gap-4 text-sm text-gray-500 mb-4">
+      <a id="recipe-author-link" href="#" class="flex items-center gap-2 hover:text-orange-500 transition-colors">
+        <img id="recipe-author-img" src="" alt="Author" class="w-7 h-7 rounded-full object-cover" />
+        <span id="recipe-author-name">Author</span>
+      </a>
+      <span id="recipe-date"></span>
+      <span id="recipe-comment-count">&#128172; 0 comments</span>
+      <span id="recipe-rating-display">&#11088; 0</span>
+    </div>
+    <p id="recipe-description" class="text-gray-600 leading-relaxed"></p>
+  </div>
+
+  <!-- Image + Favorite -->
+  <div class="mb-6 relative">
+    <img id="recipe-image" src="assets/Images/Food1.jpg" alt="Recipe"
+      class="w-full max-h-96 object-cover rounded-2xl shadow-md"
+      onerror="this.src='assets/Images/Food1.jpg'" />
+    <button id="favorite-btn"
+      class="absolute top-4 right-4 bg-white bg-opacity-90 border border-gray-200 text-gray-600 px-4 py-2 rounded-full text-sm font-semibold shadow hover:shadow-md transition-all flex items-center gap-2"
+      aria-label="Save to favourites">
+      <span id="fav-icon">&#9825;</span>
+      <span id="fav-text">Save</span>
+    </button>
+  </div>
+
+  <!-- Meta Cards -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+    <div class="bg-white rounded-xl p-4 text-center shadow-sm border border-gray-100">
+      <div class="text-2xl mb-1">&#9201;</div>
+      <div class="text-xs text-gray-400 uppercase font-medium">Prep Time</div>
+      <div id="recipe-prep-time" class="font-bold text-gray-800 mt-1">-</div>
+    </div>
+    <div class="bg-white rounded-xl p-4 text-center shadow-sm border border-gray-100">
+      <div class="text-2xl mb-1">&#128293;</div>
+      <div class="text-xs text-gray-400 uppercase font-medium">Cook Time</div>
+      <div id="recipe-cook-time" class="font-bold text-gray-800 mt-1">-</div>
+    </div>
+    <div class="bg-white rounded-xl p-4 text-center shadow-sm border border-gray-100">
+      <div class="text-2xl mb-1">&#127869;</div>
+      <div class="text-xs text-gray-400 uppercase font-medium">Servings</div>
+      <div id="recipe-servings" class="font-bold text-gray-800 mt-1">-</div>
+    </div>
+    <div class="bg-white rounded-xl p-4 text-center shadow-sm border border-gray-100">
+      <div class="text-2xl mb-1">&#11088;</div>
+      <div class="text-xs text-gray-400 uppercase font-medium">Rating</div>
+      <div id="recipe-avg-rating" class="font-bold text-gray-800 mt-1">-</div>
+    </div>
+  </div>
+
+  <!-- Ingredients + Nutrition -->
+  <div class="grid md:grid-cols-2 gap-8 mb-8">
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+        <span class="text-orange-500">&#127859;</span> Ingredients
+      </h2>
+      <ul id="ingredients-list" class="space-y-2 text-gray-700 text-sm"></ul>
+    </div>
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+        <span class="text-green-500">&#129362;</span> Nutrition
+      </h2>
+      <ul id="nutrients-list" class="space-y-2 text-gray-700 text-sm"></ul>
+    </div>
+  </div>
+
+  <!-- Instructions -->
+  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
+    <h2 class="text-xl font-bold text-gray-900 mb-5 flex items-center gap-2">
+      <span class="text-blue-500">&#128221;</span> Instructions
+    </h2>
+    <ol id="instructions-list" class="space-y-4"></ol>
+  </div>
+
+  <!-- Rating -->
+  <div class="bg-orange-50 border border-orange-100 rounded-2xl p-6 mb-8 text-center">
+    <h2 class="text-xl font-bold text-gray-900 mb-1">Tried this recipe?</h2>
+    <p class="text-gray-500 text-sm mb-4">Leave a rating to help others discover it!</p>
+    <div class="star-row mb-3" id="star-input" role="group" aria-label="Rate this recipe">
+      <input type="radio" id="s5" name="user-rating" value="5" /><label for="s5" title="5 stars">&#9733;</label>
+      <input type="radio" id="s4" name="user-rating" value="4" /><label for="s4" title="4 stars">&#9733;</label>
+      <input type="radio" id="s3" name="user-rating" value="3" /><label for="s3" title="3 stars">&#9733;</label>
+      <input type="radio" id="s2" name="user-rating" value="2" /><label for="s2" title="2 stars">&#9733;</label>
+      <input type="radio" id="s1" name="user-rating" value="1" /><label for="s1" title="1 star">&#9733;</label>
+    </div>
+    <button id="submit-rating-btn"
+      class="bg-orange-500 text-white px-6 py-2 rounded-lg font-semibold hover:bg-orange-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      disabled>Submit Rating</button>
+    <p id="rating-login-msg" class="text-sm text-gray-400 mt-2 hidden">
+      <a href="login.html" class="text-orange-500 underline">Log in</a> to rate this recipe.
+    </p>
+  </div>
+
+  <!-- Related Recipes -->
+  <div class="mb-10">
+    <h2 class="text-xl font-bold text-gray-900 mb-4">You Might Also Like</h2>
+    <div id="related-recipes-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+    <p id="related-empty" class="hidden text-gray-400 text-sm text-center py-4">No related recipes found.</p>
+  </div>
+
+  <!-- Comments -->
+  <section id="comments-section" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+    <h2 class="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+      &#128172; Comments
+      <span id="comments-count-badge" class="text-sm font-normal text-gray-400 ml-1"></span>
+    </h2>
+    <div id="comment-login-prompt" class="hidden bg-gray-50 rounded-xl p-4 text-center text-sm text-gray-500 mb-6">
+      <a href="login.html" class="text-orange-500 font-semibold underline">Log in</a> to leave a comment.
+    </div>
+    <div id="comment-form" class="hidden mb-6">
+      <textarea id="comment-textarea" rows="3" maxlength="1000"
+        placeholder="Share your thoughts about this recipe..."
+        class="w-full p-3 border border-gray-200 rounded-xl text-sm resize-none focus:outline-none focus:ring-2 focus:ring-orange-300"
+        aria-label="Write a comment"></textarea>
+      <div class="flex items-center justify-between mt-2">
+        <span id="char-count" class="text-xs text-gray-400">0 / 1000</span>
+        <button id="submit-comment-btn"
+          class="bg-orange-500 text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-orange-600 transition-colors">
+          Post Comment
+        </button>
       </div>
     </div>
-
-    <!-- Profile Icon (mobile) -->
-    <div class="flex items-center sm:hidden">
-      <img
-        src="https://randomuser.me/api/portraits/men/32.jpg"
-        alt="User"
-        class="w-8 h-8 rounded-full border-2 border-black"
-      />
+    <div id="comments-list" class="space-y-5"></div>
+    <div id="comments-empty" class="hidden text-center py-8 text-gray-400">
+      <div class="text-4xl mb-2">&#128172;</div>
+      <p>No comments yet. Be the first!</p>
     </div>
-
-    <!-- Nav Links + Profile (shown on sm and up) -->
-    <div class="hidden sm:flex items-center space-x-32">
-      <a href="#" class="font-bold text-black text-base hover:text-gray-700"
-        >Home</a
-      >
-      <a href="#" class="font-bold text-black text-base hover:text-gray-700"
-        >Recipes</a
-      >
-      <a href="#" class="font-bold text-black text-base hover:text-gray-700"
-        >About</a
-      >
-      <img
-        src="https://randomuser.me/api/portraits/men/32.jpg"
-        alt="User"
-        class="w-10 h-10 rounded-full border-2 border-black ml-2"
-      />
+    <div class="text-center mt-6">
+      <button id="load-more-btn"
+        class="hidden bg-gray-100 text-gray-700 px-6 py-2 rounded-lg text-sm font-semibold hover:bg-gray-200 transition-colors">
+        Load More Comments
+      </button>
     </div>
-  </nav>
+  </section>
+</main>
 
-  <main class="max-w-4xl mx-auto px-4 py-8">
-    <div class="bg-white shadow rounded-lg p-6 mb-8">
-      <h1 class="text-3xl font-bold mb-4">[Recipe Title]</h1>
-      <img src="assets/images/pexels-lakshman-jung-khadka-850490-20780686.jpg" alt="Recipe Image" class="w-full h-64 object-cover rounded-md mb-4">
-      <p class="text-gray-700 mb-4">[Recipe Description]</p>
-      <h2 class="text-2xl font-semibold mb-2">Ingredients</h2>
-      <ul class="list-disc list-inside mb-4">
-        <li>Ingredient 1</li>
-        <li>Ingredient 2</li>
-        <li>Ingredient 3</li>
-      </ul>
-      <h2 class="text-2xl font-semibold mb-2">Instructions</h2>
-      <ol class="list-decimal list-inside mb-4">
-        <li>Step 1</li>
-        <li>Step 2</li>
-        <li>Step 3</li>
-      </ol>
-      <div class="flex items-center text-yellow-500 mb-4">
-        ★ ★ ★ ★ ☆ (4.5/5)
+<!-- FOOTER -->
+<footer class="bg-gray-900 text-white py-10 px-4 mt-12">
+  <div class="max-w-6xl mx-auto flex flex-col md:flex-row md:justify-between gap-8">
+    <div class="flex flex-col gap-3">
+      <img class="w-36" src="assets/Images/recipehub-white-text.png" alt="RecipeHub" />
+      <p class="text-gray-400 text-sm max-w-xs">Discover, share and cook amazing recipes.</p>
+      <span class="text-xs text-gray-500">&#169; 2025 RecipeHub</span>
+    </div>
+    <div class="flex gap-12">
+      <div>
+        <p class="font-semibold mb-2 text-sm">Pages</p>
+        <ul class="space-y-1 text-gray-400 text-sm">
+          <li><a href="index.html" class="hover:text-white transition-colors">Home</a></li>
+          <li><a href="all-recipes.html" class="hover:text-white transition-colors">Recipes</a></li>
+          <li><a href="about.html" class="hover:text-white transition-colors">About</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="font-semibold mb-2 text-sm">Legal</p>
+        <ul class="space-y-1 text-gray-400 text-sm">
+          <li><a href="#" class="hover:text-white transition-colors">Privacy Policy</a></li>
+          <li><a href="#" class="hover:text-white transition-colors">Terms of Use</a></li>
+        </ul>
       </div>
     </div>
+  </div>
+</footer>
 
-    <section id="comments-section" class="bg-white shadow rounded-lg p-6">
-      <h2 class="text-2xl font-bold mb-4">Comments</h2>
+<!-- Toast -->
+<div id="rh-toast" role="alert" aria-live="polite"
+  class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-lg text-white text-sm shadow-lg transition-opacity duration-300 hidden bg-gray-800">
+</div>
 
-      <!-- Comment Input Form -->
-      <div class="mb-6">
-        <textarea
-          class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          rows="4"
-          placeholder="Write your comment here..."
-        ></textarea>
-        <button class="mt-2 bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600">Submit Comment</button>
-      </div>
+<script>
+// ================================================================
+// RecipeHub - Recipe Detail Page JavaScript
+// ================================================================
+const API_BASE = 'http://localhost:5000';
+let recipeId = null, recipe = null, commentPage = 1, totalComments = 0;
+const COMMENT_LIMIT = 10;
 
-      <!-- Existing Comments -->
-      <div class="space-y-4">
-        <!-- Single Comment Start -->
-        <div class="border-b border-gray-200 pb-4 last:border-b-0">
-          <div class="flex items-center mb-2">
-            <img src="https://randomuser.me/api/portraits/women/1.jpg" alt="User Avatar" class="w-8 h-8 rounded-full mr-3">
-            <div>
-              <p class="font-semibold text-gray-900">Jane Doe</p>
-              <p class="text-sm text-gray-500">2 days ago</p>
-            </div>
-          </div>
-          <p class="text-gray-800">This recipe looks amazing! Can't wait to try it.</p>
-          <div class="flex space-x-2 mt-2">
-            <button class="text-blue-500 hover:underline text-sm">Edit</button>
-            <button class="text-red-500 hover:underline text-sm">Delete</button>
-          </div>
-        </div>
-        <!-- Single Comment End -->
+// ── Utility helpers ──────────────────────────────────────────────
+function getToken() { return localStorage.getItem('token'); }
+function isLoggedIn() { return !!getToken(); }
+function getCurrentUser() {
+  const t = getToken(); if (!t) return null;
+  try { return JSON.parse(atob(t.split('.')[1])); } catch(e) { return null; }
+}
+function escapeHtml(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function formatDate(d) {
+  const date = new Date(d), diff = Date.now() - date;
+  const m = Math.floor(diff/60000), h = Math.floor(m/60), days = Math.floor(h/24);
+  if (m < 1) return 'just now';
+  if (m < 60) return m + ' min ago';
+  if (h < 24) return h + 'h ago';
+  if (days < 7) return days + 'd ago';
+  return date.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'});
+}
+function formatDuration(mins) {
+  if (!mins || mins <= 0) return 'N/A';
+  if (mins < 60) return mins + ' min';
+  const h = Math.floor(mins/60), m = mins%60;
+  return m > 0 ? h+'h '+m+'min' : h+'h';
+}
+function getProfileImg(img, name) {
+  if (img && img.url) return img.url;
+  return 'https://ui-avatars.com/api/?name='+encodeURIComponent((name||'?').slice(0,2).toUpperCase())+'&background=f97316&color=fff&size=64';
+}
+function getRecipeImg(img) { return (img && img.url) ? img.url : 'assets/Images/Food1.jpg'; }
+function showToast(msg, type) {
+  const el = document.getElementById('rh-toast');
+  const colors = {success:'bg-green-600',error:'bg-red-600',info:'bg-gray-800'};
+  el.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-lg text-white text-sm shadow-lg transition-opacity duration-300 '+(colors[type]||'bg-gray-800');
+  el.textContent = msg; el.classList.remove('hidden');
+  setTimeout(function(){ el.style.opacity='0'; setTimeout(function(){ el.classList.add('hidden'); el.style.opacity='1'; },300); },3000);
+}
 
-        <!-- Another Comment -->
-        <div class="border-b border-gray-200 pb-4 last:border-b-0">
-          <div class="flex items-center mb-2">
-            <img src="https://randomuser.me/api/portraits/men/2.jpg" alt="User Avatar" class="w-8 h-8 rounded-full mr-3">
-            <div>
-              <p class="font-semibold text-gray-900">John Smith</p>
-              <p class="text-sm text-gray-500">1 day ago</p>
-            </div>
-          </div>
-          <p class="text-gray-800">I tried this last night and it was delicious!</p>
-          <div class="flex space-x-2 mt-2">
-            <button class="text-blue-500 hover:underline text-sm">Edit</button>
-            <button class="text-red-500 hover:underline text-sm">Delete</button>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
+// ── API wrapper ──────────────────────────────────────────────────
+async function apiFetch(endpoint, opts) {
+  opts = opts || {};
+  const headers = {'Content-Type':'application/json'};
+  const token = getToken();
+  if (token) headers['Authorization'] = 'Bearer '+token;
+  if (opts.body instanceof FormData) delete headers['Content-Type'];
+  Object.assign(headers, opts.headers||{});
+  const res = await fetch(API_BASE+endpoint, Object.assign({},opts,{headers}));
+  if (!res.ok) {
+    let msg = 'Error '+res.status;
+    try { const d = await res.json(); msg = d.message||msg; } catch(e){}
+    const err = new Error(msg); err.status = res.status; throw err;
+  }
+  if (res.status === 204) return null;
+  return res.json();
+}
 
-  <!-- Footer (can be copied from all-recipes.html or a generic layout) -->
-  <footer class="bg-black text-white py-8 px-4 mt-8">
-    <div class="max-w-6xl mx-auto flex flex-col md:flex-row md:justify-between md:items-center">
-      <div class="mb-6 md:mb-0 flex flex-col gap-4 items-start">
-        <img class="w-40" src="assets/images/recipehub-white-text.png" alt="logo"/>
-        <button class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded mb-2 text-sm">Subscribe to Newsletter</button>
-        <span class="text-xs">© 2025 RecipeHub</span>
-      </div>
-      <div class="flex flex-col md:flex-row md:space-x-16 mb-6 md:mb-0">
-        <div class="mb-4 md:mb-0">
-          <span class="font-semibold text-md">Pages</span>
-          <ul class="text-gray-300 text-md space-y-1 mt-1">
-            <li><a href="#" class="hover:underline">Home</a></li>
-            <li><a href="#" class="hover:underline">Recipes</a></li>
-            <li><a href="#" class="hover:underline">About</a></li>
-          </ul>
-          </div>
-      </div>
-        
-        
-        <div>
-          <span class="font-semibold text-md">User Agreement</span>
-          <ul class="text-gray-300 text-md space-y-1 mt-1">
-            <li><a href="#" class="hover:underline">User Agreement</a></li>
-            <li><a href="#" class="hover:underline">Privacy Policy</a></li>
-          </ul>
-       
-      
-      <div class="flex flex-col items-start">
-        <span class="font-semibold text-md  mt-4 mb-1">Connect with us through</span>
-        <div class="flex space-x-3">
-          <a href="#" aria-label="Instagram"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2zm0 1.5A4.25 4.25 0 0 0 3.5 7.75v8.5A4.25 4.25 0 0 0 7.75 20.5h8.5A4.25 4.25 0 0 0 20.5 16.25v-8.5A4.25 4.25 0 0 0 16.25 3.5zm4.25 3.25a5.25 5.25 0 1 1 0 10.5a5.25 5.25 0 0 1 0-10.5zm0 1.5a3.75 3.75 0 1 0 0 7.5a3.75 3.75 0 0 0 0-7.5zm5.25.75a1 1 0 1 1-2 0a1 1 0 0 1 2 0z"/></svg></a>
-          <a href="#" aria-label="Facebook"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M22 12c0-5.522-4.477-10-10-10S2 6.478 2 12c0 4.991 3.657 9.128 8.438 9.877v-6.987h-2.54v-2.89h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89c1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.242 0-1.63.771-1.63 1.562v1.875h2.773l-.443 2.89h-2.33v6.987C18.343 21.128 22 16.991 22 12"/></svg></a>
-          <a href="#" aria-label="Twitter"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M22.46 5.924c-.793.352-1.645.59-2.54.698a4.48 4.48 0 0 0 1.963-2.475a8.94 8.94 0 0 1-2.828 1.082a4.48 4.48 0 0 0-7.64 4.086A12.72 12.72 0 0 1 3.11 4.86a4.48 4.48 0 0 0 1.39 5.976a4.47 4.47 0 0 1-2.03-.56v.057a4.48 4.48 0 0 0 3.6 4.393a4.5 4.5 0 0 1-2.025.077a4.48 4.48 0 0 0 4.18 3.11A8.98 8.98 0 0 1 2 19.54a12.7 12.7 0 0 0 6.88 2.02c8.26 0 12.78-6.84 12.78-12.78c0-.195-.004-.39-.013-.583A9.14 9.14 0 0 0 24 4.59a8.98 8.98 0 0 1-2.54.698z"/></svg></a>
-          <a href="#" aria-label="YouTube"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M21.8 8.001s-.2-1.4-.8-2.001c-.8-.8-1.7-.8-2.1-.8C15.1 5 12 5 12 5h-.1s-3.1 0-6.9.2c-.4 0-1.3 0-2.1.8c-.6.6-.8 2-.8 2S2 9.6 2 11.2v1.6c0 1.6.2 3.2.2 3.2s.2 1.4.8 2c.8.8 1.8.8 2.2.9c1.6.2 6.8.2 6.8.2s3.1 0 6.9-.2c.4 0 1.3 0 2.1-.8c.6-.6.8-2 .8-2s.2-1.6.2-3.2v-1.6c0-1.6-.2-3.2-.2-3.2zM9.8 15.1V8.9l6.4 3.1l-6.4 3.1z"/></svg></a>
-        </div>
-      </div>
-    </div>
-  </footer>
+// ── State helpers ────────────────────────────────────────────────
+function showSkeleton() {
+  document.getElementById('skeleton-loader').classList.remove('hidden');
+  document.getElementById('recipe-content').classList.add('hidden');
+  document.getElementById('error-state').classList.add('hidden');
+}
+function showContent() {
+  document.getElementById('skeleton-loader').classList.add('hidden');
+  document.getElementById('recipe-content').classList.remove('hidden');
+  document.getElementById('error-state').classList.add('hidden');
+}
+function showError(msg) {
+  document.getElementById('skeleton-loader').classList.add('hidden');
+  document.getElementById('recipe-content').classList.add('hidden');
+  document.getElementById('error-state').classList.remove('hidden');
+  document.getElementById('error-message').textContent = msg || 'Something went wrong.';
+}
 
-  <script>
-    document.addEventListener("DOMContentLoaded", async () => {
-      const urlParams = new URLSearchParams(window.location.search);
-      const recipeId = urlParams.get('recipeId');
+// ── Navbar ───────────────────────────────────────────────────────
+function renderNavAuth() {
+  const user = getCurrentUser();
+  ['nav-auth-area','mobile-auth-area'].forEach(function(id) {
+    const el = document.getElementById(id); if (!el) return;
+    if (user) {
+      el.innerHTML = '<div class="flex items-center gap-3">'
+        +'<a href="profilepage.html" class="flex items-center gap-2 text-sm font-semibold text-gray-700 hover:text-orange-500">'
+        +'<img src="'+getProfileImg(null,user.fullName||user.email)+'" class="w-8 h-8 rounded-full object-cover border-2 border-orange-300" alt="Profile" />'
+        +escapeHtml(user.fullName||'Profile')+'</a>'
+        +'<button onclick="doLogout()" class="text-sm text-red-500 hover:underline">Logout</button></div>';
+    } else {
+      el.innerHTML = '<a href="login.html" class="bg-orange-500 text-white px-4 py-1.5 rounded-lg text-sm font-semibold hover:bg-orange-600 transition-colors">Login</a>';
+    }
+  });
+}
+function doLogout() { localStorage.removeItem('token'); window.location.href = 'login.html'; }
 
-      if (!recipeId) {
-        console.error("Recipe ID not found in URL");
-        return;
+// ── Init ─────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', function() {
+  const params = new URLSearchParams(window.location.search);
+  recipeId = params.get('id') || params.get('recipeId');
+  renderNavAuth();
+  // Mobile menu
+  const btn = document.getElementById('mobile-menu-btn');
+  const menu = document.getElementById('mobile-menu');
+  if (btn && menu) btn.addEventListener('click', function(){ menu.classList.toggle('hidden'); });
+  // Search
+  const sf = document.getElementById('search-form');
+  if (sf) sf.addEventListener('submit', function(e){
+    e.preventDefault();
+    const q = document.getElementById('search-input').value.trim();
+    if (q) window.location.href = 'all-recipes.html?search='+encodeURIComponent(q);
+  });
+  if (!recipeId) { showError('No recipe ID provided in the URL.'); return; }
+  showSkeleton();
+  loadRecipe();
+});
+
+// ── Load Recipe ──────────────────────────────────────────────────
+async function loadRecipe() {
+  try {
+    recipe = await apiFetch('/api/recipe/'+recipeId);
+    renderRecipe(recipe);
+    showContent();
+    loadComments(false);
+    loadRelatedRecipes();
+    setupFavoriteBtn();
+    setupRating();
+    setupCommentForm();
+  } catch(err) {
+    showError(err.message);
+  }
+}
+
+// ── Render Recipe ────────────────────────────────────────────────
+function renderRecipe(r) {
+  document.title = escapeHtml(r.title) + ' - RecipeHub';
+
+  // Category
+  const catLink = document.getElementById('recipe-category-link');
+  if (r.category) {
+    catLink.textContent = r.category.name;
+    catLink.href = 'all-recipes.html?category='+r.category._id;
+  }
+
+  // Tags
+  const tagsEl = document.getElementById('recipe-tags');
+  if (r.tags && r.tags.length) {
+    tagsEl.innerHTML = r.tags.map(function(t){
+      return '<span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">#'+escapeHtml(t)+'</span>';
+    }).join('');
+  }
+
+  // Title, description
+  document.getElementById('recipe-title').textContent = r.title;
+  document.getElementById('recipe-description').textContent = r.description || '';
+
+  // Author
+  if (r.createdBy) {
+    document.getElementById('recipe-author-img').src = getProfileImg(r.createdBy.profileImage, r.createdBy.fullName);
+    document.getElementById('recipe-author-img').alt = r.createdBy.fullName;
+    document.getElementById('recipe-author-name').textContent = r.createdBy.fullName;
+    document.getElementById('recipe-author-link').href = 'all-recipes.html?author='+encodeURIComponent(r.createdBy.fullName);
+  }
+
+  // Date, comments, rating
+  document.getElementById('recipe-date').innerHTML = '&#128197; '+formatDate(r.createdAt);
+  document.getElementById('recipe-comment-count').innerHTML = '&#128172; '+(r.commentCount||0)+' comments';
+  document.getElementById('recipe-rating-display').innerHTML = '&#11088; '+(r.averageRating||0)+' ('+(r.ratings?r.ratings.length:0)+' ratings)';
+
+  // Image
+  const img = document.getElementById('recipe-image');
+  img.src = getRecipeImg(r.image);
+  img.alt = r.title;
+
+  // Meta cards
+  document.getElementById('recipe-prep-time').textContent = formatDuration(r.preparationTime);
+  document.getElementById('recipe-cook-time').textContent = formatDuration(r.cookingTime);
+  document.getElementById('recipe-servings').textContent = r.servings ? r.servings+' servings' : '-';
+  document.getElementById('recipe-avg-rating').textContent = r.averageRating ? r.averageRating+' / 5' : 'No ratings';
+
+  // Ingredients
+  const ingList = document.getElementById('ingredients-list');
+  if (r.ingredients && r.ingredients.length) {
+    ingList.innerHTML = r.ingredients.map(function(i){
+      return '<li class="flex items-start gap-2"><span class="text-orange-400 mt-0.5">&#8226;</span><span>'+escapeHtml(i)+'</span></li>';
+    }).join('');
+  } else {
+    ingList.innerHTML = '<li class="text-gray-400 italic">No ingredients listed.</li>';
+  }
+
+  // Nutrients
+  const nutList = document.getElementById('nutrients-list');
+  if (r.nutrients && r.nutrients.length) {
+    nutList.innerHTML = r.nutrients.map(function(n){
+      return '<li class="flex items-start gap-2"><span class="text-green-400 mt-0.5">&#10003;</span><span>'+escapeHtml(n)+'</span></li>';
+    }).join('');
+  } else {
+    nutList.innerHTML = '<li class="text-gray-400 italic">No nutrition info available.</li>';
+  }
+
+  // Instructions
+  const insList = document.getElementById('instructions-list');
+  if (r.instructions && r.instructions.length) {
+    insList.innerHTML = r.instructions.map(function(step, i){
+      return '<li class="flex gap-4">'
+        +'<span class="flex-shrink-0 w-8 h-8 bg-orange-500 text-white rounded-full flex items-center justify-center text-sm font-bold">'+(i+1)+'</span>'
+        +'<p class="text-gray-700 leading-relaxed pt-1">'+escapeHtml(step)+'</p>'
+        +'</li>';
+    }).join('');
+  } else {
+    insList.innerHTML = '<li class="text-gray-400 italic">No instructions provided.</li>';
+  }
+}
+
+// ── Favorite ─────────────────────────────────────────────────────
+async function setupFavoriteBtn() {
+  const btn = document.getElementById('favorite-btn');
+  if (!btn) return;
+  if (!isLoggedIn()) {
+    btn.addEventListener('click', function(){ window.location.href = 'login.html'; });
+    return;
+  }
+  // Check current state
+  try {
+    const data = await apiFetch('/api/favorites/'+recipeId);
+    setFavState(data.favorited);
+  } catch(e) { /* ignore */ }
+
+  btn.addEventListener('click', async function() {
+    const isFav = btn.dataset.favorited === 'true';
+    try {
+      if (isFav) {
+        await apiFetch('/api/favorites/'+recipeId, {method:'DELETE'});
+        setFavState(false);
+        showToast('Removed from favourites', 'info');
+      } else {
+        await apiFetch('/api/favorites/'+recipeId, {method:'POST'});
+        setFavState(true);
+        showToast('Saved to favourites!', 'success');
       }
+    } catch(err) { showToast(err.message, 'error'); }
+  });
+}
+function setFavState(isFav) {
+  const btn = document.getElementById('favorite-btn');
+  btn.dataset.favorited = isFav;
+  document.getElementById('fav-icon').textContent = isFav ? '\u2665' : '\u2661';
+  document.getElementById('fav-text').textContent  = isFav ? 'Saved' : 'Save';
+  btn.classList.toggle('text-red-500', isFav);
+  btn.classList.toggle('border-red-300', isFav);
+}
 
-      // Fetch Recipe Details
-      try {
-        const recipeResponse = await fetch(`/api/recipe/${recipeId}`);
-        if (!recipeResponse.ok) {
-          throw new Error(`HTTP error! status: ${recipeResponse.status}`);
-        }
-        const recipe = await recipeResponse.json();
-        
-        // Update Recipe Details in HTML (placeholders)
-        document.querySelector('h1').textContent = recipe.title;
-        document.querySelector('.max-w-4xl img').src = recipe.image.url || 'assets/images/default-recipe.jpg';
-        document.querySelector('.max-w-4xl p').textContent = recipe.description;
-        
-        const ingredientsList = document.querySelector('.max-w-4xl ul');
-        ingredientsList.innerHTML = '';
-        recipe.ingredients.forEach(ingredient => {
-          const li = document.createElement('li');
-          li.textContent = ingredient;
-          ingredientsList.appendChild(li);
-        });
+// ── Rating ───────────────────────────────────────────────────────
+async function setupRating() {
+  const submitBtn = document.getElementById('submit-rating-btn');
+  const loginMsg  = document.getElementById('rating-login-msg');
+  if (!isLoggedIn()) {
+    document.getElementById('star-input').style.pointerEvents = 'none';
+    loginMsg.classList.remove('hidden');
+    return;
+  }
+  // Load existing user rating
+  try {
+    const data = await apiFetch('/api/recipe/'+recipeId+'/my-rating');
+    if (data.rating) {
+      const radio = document.getElementById('s'+data.rating);
+      if (radio) radio.checked = true;
+      submitBtn.disabled = false;
+    }
+  } catch(e) { /* no rating yet */ }
 
-        const instructionsList = document.querySelector('.max-w-4xl ol');
-        instructionsList.innerHTML = '';
-        recipe.instructions.forEach(instruction => {
-          const li = document.createElement('li');
-          li.textContent = instruction;
-          instructionsList.appendChild(li);
-        });
-        // Display average rating (you might need to format this based on your backend)
-        document.querySelector('.max-w-4xl .flex.items-center.text-yellow-500').textContent = `★ ${recipe.averageRating}/5`;
+  // Enable submit when a star is selected
+  document.querySelectorAll('input[name="user-rating"]').forEach(function(r){
+    r.addEventListener('change', function(){ submitBtn.disabled = false; });
+  });
 
-      } catch (error) {
-        console.error("Error fetching recipe details:", error);
-      }
-
-      let currentPage = 1;
-      const commentsPerPage = 10;
-
-      const fetchComments = async (append = false) => {
-        try {
-          const commentsResponse = await fetch(`/api/recipes/${recipeId}/comments?page=${currentPage}&limit=${commentsPerPage}`);
-          if (!commentsResponse.ok) {
-            throw new Error(`HTTP error! status: ${commentsResponse.status}`);
-          }
-          const newComments = await commentsResponse.json();
-          
-          const commentsContainer = document.querySelector('#comments-section .space-y-4');
-          if (!append) {
-            commentsContainer.innerHTML = ''; // Clear existing comments if not appending
-          }
-
-          if (newComments.length === 0 && currentPage > 1) {
-            alert('No more comments to load.');
-            loadMoreButton.style.display = 'none'; // Hide button if no more comments
-            return;
-          } else if (newComments.length < commentsPerPage) {
-            loadMoreButton.style.display = 'none'; // Hide button if less than limit
-          } else {
-            loadMoreButton.style.display = 'block'; // Show button if there might be more
-          }
-
-          newComments.forEach(comment => {
-            const commentElement = `
-              <div class="border-b border-gray-200 pb-4 last:border-b-0">
-                <div class="flex items-center mb-2">
-                  <img src="${comment.user.profileImage || 'https://randomuser.me/api/portraits/men/32.jpg'}" alt="User Avatar" class="w-8 h-8 rounded-full mr-3">
-                  <div>
-                    <p class="font-semibold text-gray-900">${comment.user.fullName}</p>
-                    <p class="text-sm text-gray-500">${new Date(comment.createdAt).toLocaleDateString()}</p>
-                  </div>
-                </div>
-                <p class="text-gray-800">${comment.content}</p>
-                <div class="flex space-x-2 mt-2">
-                  <button class="text-blue-500 hover:underline text-sm edit-comment-btn" data-comment-id="${comment._id}">Edit</button>
-                  <button class="text-red-500 hover:underline text-sm delete-comment-btn" data-comment-id="${comment._id}">Delete</button>
-                </div>
-              </div>
-            `;
-            commentsContainer.insertAdjacentHTML('beforeend', commentElement);
-          });
-        } catch (error) {
-          console.error("Error fetching comments:", error);
-        }
-      };
-
-      fetchComments(); // Initial fetch of comments
-
-      // Add Load More button
-      const loadMoreButton = document.createElement('button');
-      loadMoreButton.className = 'mt-4 bg-gray-200 px-4 py-2 rounded hover:bg-gray-300 w-full';
-      loadMoreButton.textContent = 'Load More Comments';
-      document.querySelector('#comments-section').appendChild(loadMoreButton);
-
-      loadMoreButton.addEventListener('click', () => {
-        currentPage++;
-        fetchComments(true); // Append new comments
+  submitBtn.addEventListener('click', async function() {
+    const selected = document.querySelector('input[name="user-rating"]:checked');
+    if (!selected) return;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting...';
+    try {
+      const updated = await apiFetch('/api/recipe/'+recipeId+'/rate', {
+        method:'POST', body: JSON.stringify({rating: parseInt(selected.value)})
       });
+      document.getElementById('recipe-avg-rating').textContent = updated.averageRating+' / 5';
+      document.getElementById('recipe-rating-display').innerHTML = '&#11088; '+updated.averageRating+' ('+(updated.ratings?updated.ratings.length:0)+' ratings)';
+      showToast('Rating submitted!', 'success');
+      submitBtn.textContent = 'Rating Saved ✓';
+    } catch(err) {
+      showToast(err.message, 'error');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit Rating';
+    }
+  });
+}
 
-      // Handle new comment submission
-      const commentTextarea = document.querySelector('#comments-section textarea');
-      const submitCommentBtn = document.querySelector('#comments-section button');
+// ── Related Recipes ──────────────────────────────────────────────
+async function loadRelatedRecipes() {
+  if (!recipe || !recipe.category) return;
+  const grid  = document.getElementById('related-recipes-grid');
+  const empty = document.getElementById('related-empty');
+  try {
+    const related = await apiFetch('/api/recipe/'+recipeId+'/related?categoryId='+recipe.category._id+'&limit=4');
+    if (!related || related.length === 0) { empty.classList.remove('hidden'); return; }
+    grid.innerHTML = related.map(function(r){
+      return '<a href="recipe-detail.html?id='+r._id+'" class="bg-white rounded-xl overflow-hidden shadow-sm border border-gray-100 hover:shadow-md transition-shadow group">'
+        +'<img src="'+getRecipeImg(r.image)+'" alt="'+escapeHtml(r.title)+'" class="w-full h-28 object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.src=\'assets/Images/Food1.jpg\'" />'
+        +'<div class="p-3">'
+        +'<p class="text-sm font-semibold text-gray-800 line-clamp-2 leading-tight">'+escapeHtml(r.title)+'</p>'
+        +'<p class="text-xs text-gray-400 mt-1">&#11088; '+(r.averageRating||0)+'</p>'
+        +'</div></a>';
+    }).join('');
+  } catch(e) { empty.classList.remove('hidden'); }
+}
 
-      submitCommentBtn.addEventListener('click', async () => {
-        const content = commentTextarea.value.trim();
-        if (content === '') {
-          alert('Comment cannot be empty!');
-          return;
-        }
+// ── Comments ─────────────────────────────────────────────────────
+async function loadComments(append) {
+  try {
+    const data = await apiFetch('/api/recipes/'+recipeId+'/comments?page='+commentPage+'&limit='+COMMENT_LIMIT);
+    totalComments = data.pagination.total;
+    document.getElementById('comments-count-badge').textContent = '('+totalComments+')';
+    const list = document.getElementById('comments-list');
+    if (!append) list.innerHTML = '';
+    if (data.comments.length === 0 && !append) {
+      document.getElementById('comments-empty').classList.remove('hidden');
+    } else {
+      document.getElementById('comments-empty').classList.add('hidden');
+      data.comments.forEach(function(c){ list.insertAdjacentHTML('beforeend', buildCommentHTML(c)); });
+    }
+    const loadMoreBtn = document.getElementById('load-more-btn');
+    if (data.pagination.hasMore) {
+      loadMoreBtn.classList.remove('hidden');
+    } else {
+      loadMoreBtn.classList.add('hidden');
+    }
+  } catch(err) { showToast('Could not load comments.', 'error'); }
+}
 
-        try {
-          const response = await fetch(`/api/recipes/${recipeId}/comments`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${localStorage.getItem('token')}` // Get token from localStorage
-            },
-            body: JSON.stringify({ content })
-          });
+function buildCommentHTML(c) {
+  const user = getCurrentUser();
+  const isOwner = user && (user._id === (c.user && c.user._id));
+  const edited = c.updatedAt && c.updatedAt !== c.createdAt
+    ? '<span class="text-xs text-gray-400 ml-1">(edited)</span>' : '';
+  return '<div class="flex gap-3 group" id="comment-'+c._id+'">'
+    +'<img src="'+getProfileImg(c.user&&c.user.profileImage, c.user&&c.user.fullName)+'" alt="'+(c.user?escapeHtml(c.user.fullName):'')+'" class="w-9 h-9 rounded-full object-cover flex-shrink-0 mt-0.5" />'
+    +'<div class="flex-1">'
+    +'<div class="flex items-center gap-2 mb-1">'
+    +'<span class="font-semibold text-sm text-gray-900">'+escapeHtml(c.user?c.user.fullName:'Unknown')+'</span>'
+    +'<span class="text-xs text-gray-400">'+formatDate(c.createdAt)+'</span>'+edited
+    +'</div>'
+    +'<p class="text-sm text-gray-700 leading-relaxed" id="comment-text-'+c._id+'">'+escapeHtml(c.content)+'</p>'
+    +(isOwner
+      ? '<div class="flex gap-3 mt-1 opacity-0 group-hover:opacity-100 transition-opacity">'
+        +'<button onclick="editComment(\''+c._id+'\')" class="text-xs text-blue-500 hover:underline">Edit</button>'
+        +'<button onclick="deleteComment(\''+c._id+'\')" class="text-xs text-red-500 hover:underline">Delete</button>'
+        +'</div>'
+      : '')
+    +'</div></div>';
+}
 
-          if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-          }
+function setupCommentForm() {
+  const loginPrompt = document.getElementById('comment-login-prompt');
+  const form        = document.getElementById('comment-form');
+  const textarea    = document.getElementById('comment-textarea');
+  const charCount   = document.getElementById('char-count');
+  const submitBtn   = document.getElementById('submit-comment-btn');
+  const loadMoreBtn = document.getElementById('load-more-btn');
 
-          commentTextarea.value = ''; // Clear textarea
-          currentPage = 1; // Reset to first page to show new comment at top
-          fetchComments(); // Refresh comments
-        } catch (error) {
-          console.error("Error posting comment:", error);
-          alert("Failed to post comment. Please try again.");
-        }
-      });
+  if (!isLoggedIn()) {
+    loginPrompt.classList.remove('hidden');
+  } else {
+    form.classList.remove('hidden');
+  }
 
-      // Implement edit and delete comment functionality
-      const commentsContainer = document.querySelector('#comments-section .space-y-4');
-      commentsContainer.addEventListener('click', async (event) => {
-        if (event.target.classList.contains('edit-comment-btn')) {
-          const commentId = event.target.dataset.commentId;
-          const commentElement = event.target.closest('.border-b');
-          const currentContentElement = commentElement.querySelector('.text-gray-800');
-          const currentContent = currentContentElement.textContent;
-
-          // Create a textarea for editing
-          const editArea = document.createElement('textarea');
-          editArea.className = 'w-full p-2 border border-gray-300 rounded-md';
-          editArea.rows = '3';
-          editArea.value = currentContent;
-
-          // Create Save and Cancel buttons
-          const saveButton = document.createElement('button');
-          saveButton.className = 'mt-2 bg-green-500 text-white px-3 py-1 rounded-md hover:bg-green-600 mr-2';
-          saveButton.textContent = 'Save';
-
-          const cancelButton = document.createElement('button');
-          cancelButton.className = 'mt-2 bg-gray-300 text-gray-800 px-3 py-1 rounded-md hover:bg-gray-400';
-          cancelButton.textContent = 'Cancel';
-
-          // Replace content with edit form
-          currentContentElement.replaceWith(editArea);
-          event.target.parentElement.replaceWith(saveButton, cancelButton);
-
-          saveButton.addEventListener('click', async () => {
-            const newContent = editArea.value.trim();
-            if (newContent === '') {
-              alert('Comment cannot be empty!');
-              return;
-            }
-
-            try {
-              const response = await fetch(`/api/recipes/${commentId}`, {
-                method: 'PUT',
-                headers: {
-                  'Content-Type': 'application/json',
-                  'Authorization': `Bearer ${localStorage.getItem('token')}`
-                },
-                body: JSON.stringify({ content: newContent })
-              });
-
-              if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-              }
-
-              fetchComments(); // Refresh comments
-            } catch (error) {
-              console.error("Error updating comment:", error);
-              alert("Failed to update comment. Please try again.");
-            }
-          });
-
-          cancelButton.addEventListener('click', () => {
-            fetchComments(); // Revert to original comments
-          });
-
-        } else if (event.target.classList.contains('delete-comment-btn')) {
-          const commentId = event.target.dataset.commentId;
-          if (confirm('Are you sure you want to delete this comment?')) {
-            try {
-              const response = await fetch(`/api/recipes/${commentId}`, {
-                method: 'DELETE',
-                headers: {
-                  'Authorization': `Bearer ${localStorage.getItem('token')}`
-                }
-              });
-
-              if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-              }
-
-              fetchComments(); // Refresh comments
-            } catch (error) {
-              console.error("Error deleting comment:", error);
-              alert("Failed to delete comment. Please try again.");
-            }
-          }
-        }
-      });
+  if (textarea) {
+    textarea.addEventListener('input', function(){
+      charCount.textContent = textarea.value.length+' / 1000';
     });
-  </script>
+  }
+
+  if (submitBtn) {
+    submitBtn.addEventListener('click', async function() {
+      const content = textarea.value.trim();
+      if (!content) { showToast('Comment cannot be empty.', 'error'); return; }
+      submitBtn.disabled = true; submitBtn.textContent = 'Posting...';
+      try {
+        await apiFetch('/api/recipes/'+recipeId+'/comments', {
+          method:'POST', body: JSON.stringify({content})
+        });
+        textarea.value = ''; charCount.textContent = '0 / 1000';
+        commentPage = 1;
+        await loadComments(false);
+        showToast('Comment posted!', 'success');
+      } catch(err) { showToast(err.message, 'error'); }
+      finally { submitBtn.disabled = false; submitBtn.textContent = 'Post Comment'; }
+    });
+  }
+
+  if (loadMoreBtn) {
+    loadMoreBtn.addEventListener('click', async function() {
+      commentPage++;
+      await loadComments(true);
+    });
+  }
+}
+
+async function editComment(commentId) {
+  const textEl  = document.getElementById('comment-text-'+commentId);
+  const current = textEl ? textEl.textContent : '';
+  const newText = prompt('Edit your comment:', current);
+  if (!newText || newText.trim() === current.trim()) return;
+  try {
+    await apiFetch('/api/recipes/'+commentId, {
+      method:'PUT', body: JSON.stringify({content: newText.trim()})
+    });
+    commentPage = 1;
+    await loadComments(false);
+    showToast('Comment updated.', 'success');
+  } catch(err) { showToast(err.message, 'error'); }
+}
+
+async function deleteComment(commentId) {
+  if (!confirm('Delete this comment?')) return;
+  try {
+    await apiFetch('/api/recipes/'+commentId, {method:'DELETE'});
+    commentPage = 1;
+    await loadComments(false);
+    showToast('Comment deleted.', 'info');
+  } catch(err) { showToast(err.message, 'error'); }
+}
+</script>
 </body>
+</html>
