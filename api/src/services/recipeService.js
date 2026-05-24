@@ -209,7 +209,13 @@ const getMe = async (currUser, page, limit) => {
   const skip  = (page - 1) * limit;
   const query = { createdBy: currUser._id };
   const [recipes, total] = await Promise.all([
-    RecipeModel.find(query).populate("category", "name image").sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+    RecipeModel.find(query)
+      .populate("category", "name image")
+      .populate("createdBy", "fullName profileImage")
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
     RecipeModel.countDocuments(query),
   ]);
   return { recipes, pagination: { total, page, limit, totalPages: Math.ceil(total / limit) } };
