@@ -177,18 +177,18 @@
     // Fetch recipes from API
     async function fetchRecipesFromAPI() {
       try {
-        const response = await fetch(`${API_BASE_URL}/api/recipe`);
-        
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
+        const searchVal = document.getElementById('searchInput').value.trim();
+        let url = `${API_BASE_URL}/api/recipe`;
+        if (searchVal) {
+          url = `${API_BASE_URL}/api/recipe/name/${encodeURIComponent(searchVal)}`;
         }
-        
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
         const data = await response.json();
-        recipes = data.recipes || data; // Handle different response formats
+        recipes = data.recipes || (Array.isArray(data) ? data : []);
         renderRecipes();
       } catch (error) {
         console.error('Error fetching recipes:', error);
-        // Fallback to sample data if API fails
         recipes = getSampleRecipes();
         renderRecipes();
       }
@@ -388,7 +388,13 @@
     }
     function doLogout() { localStorage.removeItem('token'); window.location.reload(); }
 
-    // Initial load
+    // Initial fetch — check for search param in URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlSearch = urlParams.get('search');
+    if (urlSearch) {
+      document.getElementById('searchInput').value = urlSearch;
+    }
+
     renderNavAuth();
     fetchRecipesFromAPI();
   </script>
