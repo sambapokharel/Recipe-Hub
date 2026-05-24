@@ -89,12 +89,13 @@ const remove = async (commentId, userId) => {
 };
 
 const getCurrentUserComments = async (currUser, page, limit) => {
-  const skip = (page - 1) * limit;
+  const skip  = (page - 1) * limit;
   const query = { user: currUser._id };
 
   const [comments, total] = await Promise.all([
     CommentModel.find(query)
       .populate("recipe", "title image")
+      .populate("user", "fullName profileImage")
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit),
