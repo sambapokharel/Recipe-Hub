@@ -44,3 +44,4 @@ export const checkFavoriteService = async (userId, recipeId) => {
   const exists = await Favorite.findOne({ user: userId, recipe: recipeId });
   return !!exists;
 };
+
