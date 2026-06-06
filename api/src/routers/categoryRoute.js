@@ -17,3 +17,4 @@ router.put("/:id",  auth, roleBasedAccess(ADMIN), categoryController.updateCateg
 router.delete("/:id", auth, roleBasedAccess(ADMIN), categoryController.deleteCategory);
 
 export default router;
+
