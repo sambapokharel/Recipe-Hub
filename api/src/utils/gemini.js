@@ -27,3 +27,4 @@ const geminiReply = async (promptMessage) => {
 };
 
 export default geminiReply;
+
