@@ -48,3 +48,4 @@ const login = async (data) => {
 };
 
 export default { register, login };
+
