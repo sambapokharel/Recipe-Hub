@@ -13,3 +13,4 @@ router.get("/recipes", adminController.getAllRecipes);
 router.get("/user/:id", adminController.getUserData);
 
 export default router;
+
