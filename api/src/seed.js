@@ -461,3 +461,4 @@ const seedDatabase = async () => {
   await connectDB();
   await seedDatabase();
 })();
+
