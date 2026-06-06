@@ -26,3 +26,4 @@ const getAllRecipes = async (page, limit) => {
 };
 
 export default { getStats, getAllRecipes };
+
