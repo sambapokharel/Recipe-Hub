@@ -23,3 +23,4 @@ const uploadFile = async (file, filename) => {
 };
 
 export default uploadFile;
+
