@@ -15,3 +15,4 @@ router.get("/", auth, getFavorites);
 router.get("/:recipeId", auth, checkFavorite);
 
 export default router;
+
