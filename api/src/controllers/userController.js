@@ -42,3 +42,4 @@ const getCurrentUser = async (req, res) => {
 };
 
 export default { updateUser, deleteUser, getCurrentUser };
+
