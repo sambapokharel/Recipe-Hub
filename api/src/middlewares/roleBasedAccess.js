@@ -9,3 +9,4 @@ const roleBasedAccess = (role) => {
 };
 
 export default roleBasedAccess;
+
