@@ -23,3 +23,4 @@ favoriteSchema.index({ user: 1, recipe: 1 }, { unique: true });
 const favoriteModel = mongoose.model("Favorite", favoriteSchema);
 
 export default favoriteModel;
+
