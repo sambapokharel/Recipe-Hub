@@ -38,3 +38,4 @@ const getUserData = async (req, res) => {
   }
 };
 export default { getStats, getAllRecipes, getUserData };
+
