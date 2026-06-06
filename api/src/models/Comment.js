@@ -35,3 +35,4 @@ commentSchema.index({ recipe: 1, createdAt: -1 });
 const commentModel = mongoose.model("Comment", commentSchema);
 
 export default commentModel;
+
