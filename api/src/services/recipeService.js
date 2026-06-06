@@ -250,3 +250,4 @@ export default {
   deleteRecipe, getMe, getTopRecipes,
   getRelatedRecipes, getUserRating,
 };
+
