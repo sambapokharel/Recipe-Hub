@@ -20,3 +20,4 @@ const verifyJwt = async (token) => {
 };
 
 export default { createJwt, verifyJwt };
+
