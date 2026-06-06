@@ -102,3 +102,4 @@ app.use("/api/admin", auth, adminRoute);
 app.listen(config.port, () => {
   console.log(`Server running at port: ${config.port}....`);
 });
+
