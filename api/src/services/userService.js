@@ -96,3 +96,4 @@ const getMe = async (currUser) => {
   return user;
 };
 export default { update, remove, getMe };
+
