@@ -80,3 +80,4 @@ recipeSchema.index({ title: "text", description: "text", tags: "text" });
 const recipeModel = mongoose.model("Recipe", recipeSchema);
 
 export default recipeModel;
+
