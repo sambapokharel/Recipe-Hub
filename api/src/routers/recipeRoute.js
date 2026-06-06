@@ -29,3 +29,4 @@ router.get("/:id/related",   recipeController.getRelatedRecipes);
 router.get("/:id",           recipeController.getRecipeById);
 
 export default router;
+
