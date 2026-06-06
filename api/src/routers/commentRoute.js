@@ -27,3 +27,4 @@ router.get("/:recipeId/comments/count", commentController.getCommentCount);
 router.get("/:recipeId/comments", commentController.getCommentsByRecipeId);
 
 export default router;
+
